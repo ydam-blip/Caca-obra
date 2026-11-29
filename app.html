@@ -250,6 +250,7 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     <div id="rotInfo" style="font-size:14px;color:var(--muted)"></div>
     <ol id="rotLista"></ol>
     <div id="rotTrechos"></div>
+    <button class="btn lin" id="rotMot">🚗 Mandar para o motorista (Waze, em blocos)</button>
     <div class="acoes"><button class="btn lin" id="rotWpp">💬 WhatsApp</button><button class="btn lin" id="rotPdf">📄 PDF</button><button class="btn lin" id="rotLimpar">Limpar</button></div>
     <button class="btn" id="rotFechar">Fechar</button>
   </div>
@@ -423,7 +424,7 @@ function desenharRoteiro(){const obras=obrasRoteiro();
   $("#rotInfo").innerHTML=obras.length?`Saindo de: <b>${esc(ini.nome)}</b>. Uns ${Math.round(km*1.3)} km de estrada (estimativa). Ordem pensada para andar menos; o Google Maps calcula o caminho certo.`:"Nenhuma obra no roteiro ainda. Toque em “＋ Roteiro” nas fichas, ou em Relatório › Montar roteiro.";
   $("#rotLista").innerHTML=ROT_ORDEM.map((o,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(o.nome)}</b><small>${esc(textoEndereco(o))}</small>${semEndereco(o)?`<small>⚠️ Sem endereço: não entra no Google Maps (veja a Fonte da obra)</small>`:!["rua","via","bairro"].includes(o.precisao)?`<small>⚠️ ${esc(PREC_TXT[o.precisao||"cidade"])}</small>`:""}</span><button class="x" data-tira="${esc(o.id)}" aria-label="Tirar do roteiro">✕</button></li>`).join("");
   $("#rotTrechos").innerHTML=ROT_TRECHOS.map((t,i)=>`<a class="btn prim" href="${t.url}" target="_blank" rel="noopener">🗺️ Abrir no Google Maps${ROT_TRECHOS.length>1?` – trecho ${i+1} (obras ${t.de} a ${t.ate})`:""}</a>`).join("");
-  ["#rotWpp","#rotPdf","#rotLimpar"].forEach(s=>$(s).disabled=!obras.length)}
+  ["#rotWpp","#rotPdf","#rotLimpar","#rotMot"].forEach(s=>$(s).disabled=!obras.length)}
 function abrirRoteiro(){desenharRoteiro();$("#roteiro").hidden=false}
 function fecharRoteiro(){$("#roteiro").hidden=true;render(true)}
 $("#rotBtn").onclick=abrirRoteiro;$("#rotFechar").onclick=fecharRoteiro;$("#roteiro").onclick=e=>{if(e.target.id==="roteiro")fecharRoteiro()};
@@ -437,6 +438,31 @@ $("#roteiro").addEventListener("click",e=>{const s=e.target.dataset.saida;if(!s)
 $("#rotLimpar").onclick=e=>{if(e.target.textContent!=="Confirmar"){e.target.textContent="Confirmar";return}e.target.textContent="Limpar";ROTEIRO=[];ls.set("roteiro",ROTEIRO);botaoRot();desenharRoteiro()};
 function textoRoteiro(){return [`🗺️ Roteiro de visitas – ${ROT_ORDEM.length} obras`,""].concat(ROT_ORDEM.map((o,i)=>[`${i+1}. ${o.nome}`,`📍 ${textoEndereco(o)}`,o.contato&&o.contato!=="—"?`📞 ${o.contato}`:""].filter(Boolean).join("\n")),"",
   ...ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: ${t.url}`)).join("\n")}
+// Versão para o motorista: paradas agrupadas em blocos de vizinhas, um link do Waze por parada, obras no mesmo endereço viram uma parada
+function wazeDe(o){return ["rua","via","bairro"].includes(o.precisao)&&o.lat!=null?`https://waze.com/ul?ll=${o.lat},${o.lon}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(parada(o))}&navigate=yes`}
+function tamanho(o){const a=+o.area_m2||0;return a?{m2:a,txt:a.toLocaleString("pt-BR",{maximumFractionDigits:0})+" m²"}:{m2:0,txt:String(o.valor||"").slice(0,40)}}
+function blocosMotorista(){const paradas=[];
+  ROT_ORDEM.filter(o=>!semEndereco(o)).forEach(o=>{const k=norm(parada(o));const p=paradas.find(x=>x.k===k);if(p)p.obras.push(o);else paradas.push({k,obras:[o]})});
+  const blocos=[];let atual=null,ant=null;
+  paradas.forEach(p=>{const o=p.obras[0];const longe=ant&&o.lat!=null&&ant.lat!=null&&dist(ant.lat,ant.lon,o.lat,o.lon)>12;
+    if(!atual||atual.length>=6||(longe&&atual.length>=2)){atual=[];blocos.push(atual)}atual.push(p);ant=o});
+  return blocos}
+function textoMotorista(){const blocos=blocosMotorista();const todasP=blocos.flat();const m2=l=>l.reduce((s,p)=>s+p.obras.reduce((t,o)=>t+tamanho(o).m2,0),0);
+  const fmt=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:0});
+  const saida=SAIDA&&SAIDA.gps?"Saída: onde estou":`Saída: centro de ${st.cidade}`;const tot=m2(todasP);
+  const out=[`*Roteiro Caça Obra — ${new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} — ${saida}*`,`*Total: ${todasP.length} parada${todasP.length===1?"":"s"}${tot?` / ${fmt(tot)} m²`:""}*`];
+  let n=0;
+  blocos.forEach((b,i)=>{const cidades=[...new Set(b.map(p=>p.obras[0].municipio))];const tb=m2(b);
+    out.push("",`*BLOCO ${i+1} — ${cidades.join(" > ")}*`+(tb?`\n*Total bloco: ${fmt(tb)} m²*`:""));
+    b.forEach(p=>{n++;const o=p.obras[0];const nomes=p.obras.map(x=>{const t=tamanho(x).txt;return x.nome.replace(/ – [\d.]+ m²$/,"")+(t?` (${t})`:"")}).join(" + ");
+      const rua=String(o.endereco||"").replace(/\(.*?\)/g,"").split(/ – /)[0].trim();
+      const end=[rua,o.bairro&&!norm(rua).includes(norm(o.bairro))?o.bairro:"",norm(rua).includes(norm(o.municipio))?"":o.municipio].filter(Boolean).join(", ");
+      const tel=p.obras.map(x=>x.contato).find(c=>c&&/\d{4}/.test(c));
+      out.push(`${n}. ${nomes} — ${end}${tel?` — 📞 ${tel}`:""} — ${wazeDe(o)}`)})});
+  const sem=ROT_ORDEM.filter(semEndereco);
+  if(sem.length)out.push("",`_Sem endereço (confirmar antes): ${sem.map(o=>o.nome).join("; ")}_`);
+  return out.join("\n")}
+$("#rotMot").onclick=()=>{const t=textoMotorista();navigator.clipboard?.writeText(t).catch(()=>{});window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")};
 $("#rotWpp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(textoRoteiro()),"_blank","noopener");
 $("#rotPdf").onclick=()=>{const L=linhasRel(ROT_ORDEM);$("#roteiro").hidden=true;
   imprimir(L,`Roteiro de visitas – ${L.length} obras`,"Na ordem de visita",`<p class="sub">${ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: <a href="${t.url}">${esc(t.url.length>90?t.url.slice(0,90)+"…":t.url)}</a>`).join("<br>")}</p>`)};
@@ -459,7 +485,7 @@ function linhasRel(lista){return (lista||ULTIMA).map((o,i)=>{const m=marcas[o.id
 const COLS=[["n","Nº"],["obra","Obra"],["categoria","Categoria"],["fase","Fase"],["prioridade","Prioridade"],["porte","Porte"],["valor","Valor / área"],["endereco","Endereço"],["referencia","Referência"],["local","Precisão do local"],["km","Distância (km)"],["empresa","Empresa / responsável"],["contato","Contato"],["status","Meu status"],["nota","Minha nota"],["retorno","Retornar em"],["mapa","Link do mapa"],["fonte","Fonte"]];
 function dataHoje(){return new Date().toLocaleDateString("pt-BR")}
 function nomeArq(ext){return `caca-obra-${new Date().toISOString().slice(0,10)}.${ext}`}
-function csvRel(){const c=v=>{v=String(v??"");return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function csvRel(){const c=v=>{v=String(v??"");if(/^[=+@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   return "\ufeff"+[COLS.map(x=>x[1]).join(";"),...linhasRel().map(l=>COLS.map(x=>c(l[x[0]])).join(";"))].join("\r\n")}
 function baixar(conteudo,nome,tipo){const b=new Blob([conteudo],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function abrirRel(){const n=ULTIMA.length;
@@ -605,7 +631,7 @@ $("#buscarAgora").onclick=async()=>{
     }
   }catch(e){erro=true}
   b.disabled=false;b.textContent="🔎 Buscar licitações agora";
-  if(erro&&!achados.length){aviso("A busca ao vivo não funciona nesta versão do app. A lista é atualizada toda semana; para uma região nova agora, peça no chat do projeto.");return}
+  if(erro&&!achados.length){aviso("Não consegui buscar agora: o site de licitações do governo não respondeu. Tente mais tarde. A lista também é atualizada sozinha toda segunda-feira.");return}
   AO_VIVO=achados;aviso(`${achados.length} licitação(ões) de obra com proposta aberta encontradas agora no PNCP.`);render();
 };
 function converter(it,m){const v=+(it.valorTotalEstimado||0);const enc=(it.dataEncerramentoProposta||"").slice(0,10);const o=norm(it.objetoCompra);

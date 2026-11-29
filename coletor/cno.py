@@ -78,6 +78,7 @@ QUALIFICACAO = {"53": "Construtora", "64": "Incorporadora", "57": "Dono da obra"
                 "109": "Consórcio", "110": "Construção em nome coletivo", "111": "Líder de consórcio"}
 INICIO_DESDE_DIAS = 540   # obras iniciadas até ~18 meses antes da foto do CNO
 AREA_MIN_ATIVA = 500      # m²
+AREA_SUSPEITA = 500_000   # m²: acima disso quase sempre é erro no cadastro
 
 
 def buscar(municipios_alvo, hoje=None, log=print):
@@ -173,6 +174,8 @@ def converter(r, municipios_alvo, hoje, dados_cnpj=None):
         data_fonte=_data_br(ini), data_iso=ini, origem="CNO – Receita Federal (automático)",
         cno=str(r.get("id") or ""), area_m2=area,
     )
+    if area > AREA_SUSPEITA:  # provável erro de digitação no cadastro: não usar em somas nem no nome
+        obra.update(nome=(nome or "Obra particular") + " – área a confirmar", valor=f"{int(area):,} m² informados no CNO (provável erro, confirmar)".replace(",", "."), area_m2=None)
     if pj and dados_cnpj and prioridade in ("alta", "media"):
         info = dados_cnpj(ni) or {}
         obra["contato"] = " / ".join(x for x in [" / ".join(info.get("telefones") or []), info.get("email")] if x)

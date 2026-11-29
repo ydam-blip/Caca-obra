@@ -1,7 +1,7 @@
 [
  {
   "id": "cno-900229943772",
-  "nome": "Agr Engenharia E Empreendimentos Ltda – 3.000.000 m²",
+  "nome": "Agr Engenharia E Empreendimentos Ltda – área a confirmar",
   "municipio": "Porto Alegre",
   "uf": "RS",
   "endereco": "Avenida Princesa Isabel, 636 – Santana",
@@ -11,7 +11,7 @@
   "fase_texto": "Ativa no CNO em 28/01/2026 – início 19/02/2025",
   "prioridade": "media",
   "porte": "grande",
-  "valor": "3.000.000 m² de área",
+  "valor": "3.000.000 m² informados no CNO (provável erro. confirmar)",
   "responsavel": "AGR ENGENHARIA E EMPREENDIMENTOS LTDA",
   "construtora": "Agr Engenharia E Empreendimentos Ltda",
   "contato": "(51) 3337-7575",
@@ -22,7 +22,7 @@
   "data_iso": "2025-02-19",
   "origem": "CNO – Receita Federal (automático)",
   "cno": "900229943772",
-  "area_m2": 3000000.0,
+  "area_m2": null,
   "primeira_vez": "2026-11-23",
   "lat": -30.04501,
   "lon": -51.20264,
