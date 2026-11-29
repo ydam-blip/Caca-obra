@@ -120,6 +120,23 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet .caixa{background:var(--surface);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;max-height:92vh;overflow:auto}
 .sheet h2{margin:0;font-family:var(--display);font-size:22px;line-height:1.15}
+.relBtn{padding:4px 10px;font-size:13px}
+#relInfo{font-size:14px;color:var(--muted)}
+#relAcoes{display:grid;gap:8px}
+#impressao{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;color:#000;font-size:11px}
+  body>*:not(#impressao){display:none!important}
+  #impressao{display:block}
+  #impressao h1{font-family:var(--display);font-size:20px;margin:0 0 4px}
+  #impressao .sub{color:#444;margin:0 0 10px}
+  #impressao table{width:100%;border-collapse:collapse}
+  #impressao th,#impressao td{border:1px solid #999;padding:4px 5px;vertical-align:top;text-align:left}
+  #impressao th{background:#eee}
+  #impressao tr{break-inside:avoid}
+  #impressao small{color:#444}
+}
 #miniMapa{height:240px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
 .vazio{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--muted)}
 .vazio b{display:block;font-family:var(--display);font-size:22px;color:var(--fg)}
@@ -179,7 +196,7 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   <div class="chips" id="pertoRaio" role="group" aria-label="Distância de você" hidden></div>
   <div id="msg"></div>
   <button class="retornos" id="retornos" hidden></button>
-  <div class="meta"><span id="contagem"></span><span class="row"><span id="atualizado"></span><span class="vista" id="vista" hidden><button data-v="lista" aria-pressed="true">Lista</button><button data-v="mapa" aria-pressed="false">Mapa</button></span></span></div>
+  <div class="meta"><span id="contagem"></span><span class="row"><button class="btn lin relBtn" id="relBtn" title="Gerar relatório das obras desta lista">📄 Relatório</button><span id="atualizado"></span><span class="vista" id="vista" hidden><button data-v="lista" aria-pressed="true">Lista</button><button data-v="mapa" aria-pressed="false">Mapa</button></span></span></div>
   <div class="lista" id="lista"></div>
   <div id="mapa" hidden></div>
 </main>
@@ -195,6 +212,21 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     <button class="btn" id="rotaFechar">Fechar</button>
   </div>
 </div>
+
+<div class="sheet" id="rel" hidden>
+  <div class="caixa" role="dialog" aria-labelledby="relTitulo">
+    <h2 id="relTitulo">Relatório</h2>
+    <div id="relInfo"></div>
+    <div id="relAcoes">
+      <button class="btn prim" id="relPdf">📄 PDF ou imprimir</button>
+      <button class="btn lin" id="relCsv">📊 Planilha (abre no Excel)</button>
+      <button class="btn lin" id="relWpp">💬 Mandar lista no WhatsApp</button>
+      <button class="btn lin" id="relArq" hidden>📤 Enviar planilha (WhatsApp, e-mail…)</button>
+    </div>
+    <button class="btn" id="relFechar">Fechar</button>
+  </div>
+</div>
+<div id="impressao"></div>
 
 <div class="modal" id="modal" hidden>
   <form id="form">
@@ -326,8 +358,54 @@ async function abrirRota(o){
   }catch(e){$("#miniMapa").hidden=true}
 }
 function fecharRota(){$("#rota").hidden=true}
+// ---- Relatório da lista filtrada (PDF pela impressão do celular, planilha CSV, texto para WhatsApp)
+function descFiltros(){
+  const p=[PERTO?`Até ${PERTO.raio} km de você`:`${st.cidade}/${st.uf}, raio de ${st.raio} km`];
+  if(st.cat.size)p.push([...st.cat].map(k=>CAT[k]||k).join(", "));
+  if(st.fase.size)p.push("Fase: "+[...st.fase].map(k=>(FASES.find(f=>f[0]===k)||[,k])[1]).join(", "));
+  if(st.porte.size)p.push("Porte: "+[...st.porte].map(k=>PORTE[k]||k).join(", "));
+  if(st.pri)p.push({alta:"Prioridade alta",media:"Prioridade média",baixa:"Prioridade baixa",novas:"Só as novas",retorno:"Retornos de hoje"}[st.pri]||st.pri);
+  if(st.q)p.push(`Busca: “${st.q}”`);
+  return p.join(" · ")}
+function linhasRel(){return ULTIMA.map((o,i)=>{const m=marcas[o.id]||{};const r=rotas(o);
+  return{n:i+1,obra:o.nome||"",categoria:CAT[o.categoria]||"",fase:((FASES.find(f=>f[0]===o.fase)||[,""])[1])+(o.fase_texto?" – "+o.fase_texto:""),
+    prioridade:{alta:"Alta",media:"Média",baixa:"Baixa"}[o.prioridade]||"",porte:PORTE[o.porte]||"",valor:o.valor||"",
+    endereco:textoEndereco(o),referencia:o.referencia||"",local:PREC_TXT[o.precisao||"cidade"]||"",km:o._d!=null?Math.round(o._d):"",
+    empresa:[o.construtora,o.responsavel].filter((x,j,a)=>x&&!/definir|não informada/i.test(x)&&a.indexOf(x)===j).join(" / "),
+    contato:o.contato&&o.contato!=="—"?o.contato:"",status:m.s||"",nota:m.n||"",retorno:m.r?m.r.split("-").reverse().join("/"):"",
+    mapa:r.gmaps,fonte:o.fonte&&/^https?:/.test(o.fonte)?o.fonte:""}})}
+const COLS=[["n","Nº"],["obra","Obra"],["categoria","Categoria"],["fase","Fase"],["prioridade","Prioridade"],["porte","Porte"],["valor","Valor / área"],["endereco","Endereço"],["referencia","Referência"],["local","Precisão do local"],["km","Distância (km)"],["empresa","Empresa / responsável"],["contato","Contato"],["status","Meu status"],["nota","Minha nota"],["retorno","Retornar em"],["mapa","Link do mapa"],["fonte","Fonte"]];
+function dataHoje(){return new Date().toLocaleDateString("pt-BR")}
+function nomeArq(ext){return `caca-obra-${new Date().toISOString().slice(0,10)}.${ext}`}
+function csvRel(){const c=v=>{v=String(v??"");return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return "\ufeff"+[COLS.map(x=>x[1]).join(";"),...linhasRel().map(l=>COLS.map(x=>c(l[x[0]])).join(";"))].join("\r\n")}
+function baixar(conteudo,nome,tipo){const b=new Blob([conteudo],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function abrirRel(){const n=ULTIMA.length;
+  $("#relTitulo").textContent=`Relatório de ${n} obra${n===1?"":"s"}`;
+  $("#relInfo").innerHTML=n?`Vai sair exatamente a lista que está na tela:<br><b>${esc(descFiltros())}</b>`:"A lista está vazia. Mude os filtros e tente de novo.";
+  ["#relPdf","#relCsv","#relWpp"].forEach(s=>$(s).disabled=!n);
+  const teste=new File(["x"],"t.csv",{type:"text/csv"});$("#relArq").hidden=!(n&&navigator.canShare&&navigator.canShare({files:[teste]}));
+  $("#rel").hidden=false}
+function fecharRel(){$("#rel").hidden=true}
+$("#relBtn").onclick=abrirRel;$("#relFechar").onclick=fecharRel;$("#rel").onclick=e=>{if(e.target.id==="rel")fecharRel()};
+$("#relPdf").onclick=()=>{const L=linhasRel();
+  $("#impressao").innerHTML=`<h1>Caça Obra – ${L.length} obra${L.length===1?"":"s"}</h1><p class="sub">${esc(descFiltros())} · gerado em ${dataHoje()}</p>
+  <table><thead><tr><th>Nº</th><th>Obra</th><th>Fase / prioridade</th><th>Endereço</th><th>Empresa e contato</th><th>Meu acompanhamento</th></tr></thead><tbody>${L.map(l=>`<tr>
+  <td>${l.n}</td><td><b>${esc(l.obra)}</b><br><small>${esc([l.categoria,l.porte,l.valor].filter(Boolean).join(" · "))}</small></td>
+  <td>${esc(l.fase)}<br><small>Prioridade ${esc(l.prioridade.toLowerCase())}</small></td>
+  <td>${esc(l.endereco)}${l.referencia?`<br><small>${esc(l.referencia)}</small>`:""}<br><small>${esc(l.local)}${l.km!==""?` · ${l.km} km`:""}</small></td>
+  <td>${esc(l.empresa)}${l.contato?`<br>${esc(l.contato)}`:""}</td>
+  <td>${esc([l.status,l.retorno?"retornar "+l.retorno:"",l.nota].filter(Boolean).join(" · "))}</td></tr>`).join("")}</tbody></table>`;
+  fecharRel();setTimeout(()=>window.print(),100)};
+$("#relCsv").onclick=()=>baixar(csvRel(),nomeArq("csv"),"text/csv;charset=utf-8");
+$("#relArq").onclick=async()=>{const f=new File([csvRel()],nomeArq("csv"),{type:"text/csv"});
+  try{await navigator.share({files:[f],title:"Caça Obra",text:`${ULTIMA.length} obras – ${descFiltros()}`})}catch(e){}};
+$("#relWpp").onclick=()=>{const L=linhasRel();const MAX=25;
+  const t=[`🏗️ Caça Obra – ${L.length} obra${L.length===1?"":"s"}`,descFiltros(),""].concat(L.slice(0,MAX).map(l=>[`${l.n}. ${l.obra}`,`📍 ${l.endereco}`,l.empresa?`🏢 ${l.empresa}`:"",l.contato?`📞 ${l.contato}`:""].filter(Boolean).join("\n")+"\n"));
+  if(L.length>MAX)t.push(`… e mais ${L.length-MAX}. Para a lista inteira use a planilha ou o PDF.`);
+  window.open("https://wa.me/?text="+encodeURIComponent(t.join("\n")),"_blank","noopener")};
 $("#rotaFechar").onclick=fecharRota;$("#rota").onclick=e=>{if(e.target.id==="rota")fecharRota()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){fecharRota();$("#modal").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){fecharRota();fecharRel();$("#modal").hidden=true}});
 $("#rotaCopiar").onclick=e=>{const t=e.target.dataset.txt;navigator.clipboard?.writeText(t).then(()=>{e.target.textContent="Copiado"}).catch(()=>{e.target.textContent=t})};
 function novaSemana(o){if(!o.primeira_vez)return false;return (Date.now()-new Date(o.primeira_vez).getTime())<8*864e5}
 
