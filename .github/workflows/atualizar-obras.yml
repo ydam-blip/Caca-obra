@@ -36,9 +36,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Instalar leitor do CNO
-        if: github.event.inputs.so_publicar != 'sim'
-        run: pip install --quiet google-cloud-bigquery
+      - name: Instalar leitor do CNO e cadeado da lista
+        run: pip install --quiet google-cloud-bigquery cryptography
       - name: Buscar obras (PNCP + CNPJ + CNO)
         if: github.event.inputs.so_publicar != 'sim'
         env:
@@ -59,9 +58,15 @@ jobs:
           git diff --cached --quiet || git commit -m "Atualização automática de obras $(date +%F)"
           git pull --rebase -X theirs origin main || git pull --rebase origin main
           git push
+      - name: Montar site (lista trancada com a senha)
+        env:
+          APP_SENHA: ${{ secrets.APP_SENHA }}
+        run: |
+          python3 coletor/montar_site.py
+          python3 coletor/cifrar.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v5

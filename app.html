@@ -124,6 +124,12 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
 #relInfo{font-size:14px;color:var(--muted)}
 #relAcoes{display:grid;gap:8px}
 #impressao{display:none}
+#cofre{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#cofre form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;width:100%;max-width:360px;display:grid;gap:12px}
+#cofre h2{margin:0;font-family:var(--display);font-size:26px}
+#cofre p{margin:0;color:var(--muted);font-size:14px}
+#cofre input{font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#cofreErro{color:var(--alta);font-size:14px;min-height:1em}
 @media print{
   @page{size:A4 landscape;margin:10mm}
   body{background:#fff;color:#000;font-size:11px}
@@ -227,6 +233,15 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   </div>
 </div>
 <div id="impressao"></div>
+<div id="cofre" hidden>
+  <form id="cofreForm" autocomplete="on">
+    <h2>🏗️ Caça Obra</h2>
+    <p>Digite a senha para abrir a lista de obras. Neste aparelho ela só é pedida uma vez.</p>
+    <input type="password" id="cofreSenha" autocomplete="current-password" placeholder="Senha" required>
+    <div id="cofreErro" role="alert"></div>
+    <button class="btn prim" id="cofreEntrar">Entrar</button>
+  </form>
+</div>
 
 <div class="modal" id="modal" hidden>
   <form id="form">
@@ -542,10 +557,27 @@ $("#form").onsubmit=async e=>{e.preventDefault();try{await garantirMun()}catch(x
    dica:$("#mObs").value,origem:"Anotada por mim",data_fonte:new Date().toLocaleDateString("pt-BR"),data_iso:new Date().toISOString().slice(0,10),primeira_vez:new Date().toISOString().slice(0,10)};
   minhas.unshift(o);ls.set("minhas",minhas);$("#form").reset();$("#modal").hidden=true;render()};
 
-/* carregar dados */
+/* carregar dados: se a lista vier trancada (obras.cifrado.json), pede a senha uma vez e guarda só a chave no aparelho */
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const paraB64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function abrirCofre(c,k){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(c.iv)},k,b64(c.dados))))}
+async function chaveDaSenha(senha,c){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(senha),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(c.sal),iterations:c.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"])}
+function pedirSenha(c){return new Promise(ok=>{$("#cofre").hidden=false;setTimeout(()=>$("#cofreSenha").focus(),50);
+  $("#cofreForm").onsubmit=async e=>{e.preventDefault();const bt=$("#cofreEntrar");bt.disabled=true;bt.textContent="Abrindo…";$("#cofreErro").textContent="";
+    try{const k=await chaveDaSenha($("#cofreSenha").value,c);const d=await abrirCofre(c,k);
+      ls.set("chave",{sal:c.sal,k:paraB64(await crypto.subtle.exportKey("raw",k))});$("#cofre").hidden=true;$("#cofreSenha").value="";ok(d)}
+    catch(err){$("#cofreErro").textContent="Senha errada. Tente de novo.";$("#cofreSenha").select()}
+    bt.disabled=false;bt.textContent="Entrar"}})}
+async function carregarDados(){
+  let c=null;try{const r=await fetch("dados/obras.cifrado.json",{cache:"no-cache"});if(r.ok)c=await r.json()}catch(e){}
+  if(!c)return fetch("dados/obras.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const g=ls.get("chave",null);
+  if(g&&g.sal===c.sal){try{return await abrirCofre(c,await crypto.subtle.importKey("raw",b64(g.k),"AES-GCM",false,["decrypt"]))}catch(e){}}
+  return pedirSenha(c)}
 async function iniciar(){
   try{
-    const d=await fetch("dados/obras.json").then(r=>r.json());
+    const d=await carregarDados();
     OBRAS=d.obras||[];META=d;
   }catch(e){aviso("Não consegui carregar a lista de obras. Verifique a internet e abra de novo.");}
   if(META.atualizado_em){const[a,mm,dd]=META.atualizado_em.slice(0,10).split("-");$("#atualizado").textContent=`Atualizado em ${dd}/${mm}/${a}`;
