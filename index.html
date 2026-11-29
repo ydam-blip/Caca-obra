@@ -132,6 +132,16 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
 .sheet .caixa{background:var(--surface);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;max-height:92vh;overflow:auto}
 .sheet h2{margin:0;font-family:var(--display);font-size:22px;line-height:1.15}
 .relBtn{padding:4px 10px;font-size:13px}
+.mini.rot{border-color:var(--accent)}
+.mini.rot.on{background:var(--accent);color:var(--accent-ink)}
+#rotLista{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:40vh;overflow:auto}
+#rotLista li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:8px}
+#rotLista .n{font-family:var(--display);font-weight:700;font-size:18px;text-align:center}
+#rotLista small{display:block;color:var(--muted)}
+#rotLista .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}
+#rotTrechos{display:grid;gap:8px}
+.rotSaida{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+.rotSaida .mini.on{background:var(--fg);color:var(--bg)}
 #relInfo{font-size:14px;color:var(--muted)}
 #relAcoes{display:grid;gap:8px}
 #impressao{display:none}
@@ -215,7 +225,7 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   <div class="chips" id="pertoRaio" role="group" aria-label="Distância de você" hidden></div>
   <div id="msg"></div>
   <button class="retornos" id="retornos" hidden></button>
-  <div class="meta"><span id="contagem"></span><span class="row"><button class="btn lin relBtn" id="relBtn" title="Gerar relatório das obras desta lista">📄 Relatório</button><span id="atualizado"></span><span class="vista" id="vista" hidden><button data-v="lista" aria-pressed="true">Lista</button><button data-v="mapa" aria-pressed="false">Mapa</button></span></span></div>
+  <div class="meta"><span id="contagem"></span><span class="row"><button class="btn lin relBtn" id="rotBtn" hidden>🗺️ Roteiro</button><button class="btn lin relBtn" id="relBtn" title="Gerar relatório das obras desta lista">📄 Relatório</button><span id="atualizado"></span><span class="vista" id="vista" hidden><button data-v="lista" aria-pressed="true">Lista</button><button data-v="mapa" aria-pressed="false">Mapa</button></span></span></div>
   <div class="lista" id="lista"></div>
   <div id="mapa" hidden></div>
 </main>
@@ -241,8 +251,20 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
       <button class="btn lin" id="relCsv">📊 Planilha (abre no Excel)</button>
       <button class="btn lin" id="relWpp">💬 Mandar lista no WhatsApp</button>
       <button class="btn lin" id="relArq" hidden>📤 Enviar planilha (WhatsApp, e-mail…)</button>
+      <button class="btn lin" id="relRot">🗺️ Montar roteiro de visitas com esta lista</button>
     </div>
     <button class="btn" id="relFechar">Fechar</button>
+  </div>
+</div>
+<div class="sheet" id="roteiro" hidden>
+  <div class="caixa" role="dialog" aria-labelledby="rotTitulo">
+    <h2 id="rotTitulo">Roteiro de visitas</h2>
+    <div class="rotSaida">Saindo de: <button class="mini" data-saida="gps">📍 Onde estou</button><button class="mini" data-saida="regiao" id="rotRegiao"></button></div>
+    <div id="rotInfo" style="font-size:14px;color:var(--muted)"></div>
+    <ol id="rotLista"></ol>
+    <div id="rotTrechos"></div>
+    <div class="acoes"><button class="btn lin" id="rotWpp">💬 WhatsApp</button><button class="btn lin" id="rotPdf">📄 PDF</button><button class="btn lin" id="rotLimpar">Limpar</button></div>
+    <button class="btn" id="rotFechar">Fechar</button>
   </div>
 </div>
 <div id="impressao"></div>
@@ -386,6 +408,51 @@ async function abrirRota(o){
   }catch(e){$("#miniMapa").hidden=true}
 }
 function fecharRota(){$("#rota").hidden=true}
+// ---- Roteiro de visitas: obras escolhidas, em ordem prática (vizinho mais próximo + ajuste 2-opt), abertas no Google Maps em trechos de até 9 paradas
+let ROTEIRO=ls.get("roteiro",[]),SAIDA=null;const MAX_ROT=30,POR_TRECHO=9;
+function obrasRoteiro(){const t=todas();return ROTEIRO.map(id=>t.find(o=>o.id===id)).filter(Boolean)}
+function botaoRot(){const n=ROTEIRO.length;$("#rotBtn").hidden=!n;$("#rotBtn").textContent=`🗺️ Roteiro (${n})`}
+function alternarRoteiro(id){if(ROTEIRO.includes(id))ROTEIRO=ROTEIRO.filter(x=>x!==id);else if(ROTEIRO.length>=MAX_ROT){aviso(`O roteiro já tem ${MAX_ROT} obras, que é o máximo. Tire alguma antes.`);return}else ROTEIRO.push(id);ls.set("roteiro",ROTEIRO);botaoRot()}
+function ordenarRoteiro(obras,ini){const pts=obras.filter(o=>o.lat!=null),sem=obras.filter(o=>o.lat==null);
+  const rota=[];let atual=ini,rest=pts.slice();
+  while(rest.length){let bi=0,bd=1e9;rest.forEach((o,i)=>{const d=dist(atual.lat,atual.lon,o.lat,o.lon);if(d<bd){bd=d;bi=i}});atual=rest[bi];rota.push(atual);rest.splice(bi,1)}
+  const P=[ini,...rota],D=(a,b)=>dist(P[a].lat,P[a].lon,P[b].lat,P[b].lon);let melhorou=true,voltas=0;
+  while(melhorou&&voltas++<50){melhorou=false;for(let i=1;i<P.length-2;i++)for(let k=i+1;k<P.length-1;k++){
+    if(D(i-1,k)+D(i,k+1)<D(i-1,i)+D(k,k+1)-0.01){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());melhorou=true}}}
+  return [...P.slice(1),...sem]}
+function parada(o){if(["rua","via","bairro"].includes(o.precisao)&&o.lat!=null)return `${o.lat},${o.lon}`;
+  const e=String(o.endereco||"").replace(/\(.*?\)/g,"").split(/ – /)[0].trim();return [/\d/.test(e)&&!/v[aá]rios|n[aã]o inform/i.test(e)?e:"",o.municipio,o.uf].filter(Boolean).join(", ")}
+function semEndereco(o){return parada(o)===[o.municipio,o.uf].filter(Boolean).join(", ")}
+function trechos(ordem,ini){const out=[];let de=ini.txt;ordem=ordem.filter(o=>!semEndereco(o));for(let i=0;i<ordem.length;i+=POR_TRECHO){const pedaco=ordem.slice(i,i+POR_TRECHO);
+  out.push({de:i+1,ate:i+pedaco.length,url:"https://www.google.com/maps/dir/"+[de,...pedaco.map(parada)].map(encodeURIComponent).join("/")+"/"});de=parada(pedaco[pedaco.length-1])}return out}
+let ROT_ORDEM=[],ROT_TRECHOS=[];
+function desenharRoteiro(){const obras=obrasRoteiro();
+  const ini=SAIDA||{lat:st.lat,lon:st.lon,txt:`${st.lat},${st.lon}`,nome:`Centro de ${st.cidade}`};
+  $("#rotRegiao").textContent=`🏙️ Centro de ${st.cidade}`;
+  document.querySelectorAll("[data-saida]").forEach(b=>b.classList.toggle("on",(b.dataset.saida==="gps")===!!(SAIDA&&SAIDA.gps)));
+  ROT_ORDEM=ordenarRoteiro(obras.filter(o=>!semEndereco(o)),ini).concat(obras.filter(semEndereco));ROT_TRECHOS=trechos(ROT_ORDEM,ini);
+  let km=0,p=ini;ROT_ORDEM.forEach(o=>{if(o.lat!=null&&!semEndereco(o)){km+=dist(p.lat,p.lon,o.lat,o.lon);p=o}});
+  $("#rotTitulo").textContent=`Roteiro de ${obras.length} obra${obras.length===1?"":"s"}`;
+  $("#rotInfo").innerHTML=obras.length?`Saindo de: <b>${esc(ini.nome)}</b>. Uns ${Math.round(km*1.3)} km de estrada (estimativa). Ordem pensada para andar menos; o Google Maps calcula o caminho certo.`:"Nenhuma obra no roteiro ainda. Toque em “＋ Roteiro” nas fichas, ou em Relatório › Montar roteiro.";
+  $("#rotLista").innerHTML=ROT_ORDEM.map((o,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(o.nome)}</b><small>${esc(textoEndereco(o))}</small>${semEndereco(o)?`<small>⚠️ Sem endereço: não entra no Google Maps (veja a Fonte da obra)</small>`:!["rua","via","bairro"].includes(o.precisao)?`<small>⚠️ ${esc(PREC_TXT[o.precisao||"cidade"])}</small>`:""}</span><button class="x" data-tira="${esc(o.id)}" aria-label="Tirar do roteiro">✕</button></li>`).join("");
+  $("#rotTrechos").innerHTML=ROT_TRECHOS.map((t,i)=>`<a class="btn prim" href="${t.url}" target="_blank" rel="noopener">🗺️ Abrir no Google Maps${ROT_TRECHOS.length>1?` – trecho ${i+1} (obras ${t.de} a ${t.ate})`:""}</a>`).join("");
+  ["#rotWpp","#rotPdf","#rotLimpar"].forEach(s=>$(s).disabled=!obras.length)}
+function abrirRoteiro(){desenharRoteiro();$("#roteiro").hidden=false}
+function fecharRoteiro(){$("#roteiro").hidden=true;render(true)}
+$("#rotBtn").onclick=abrirRoteiro;$("#rotFechar").onclick=fecharRoteiro;$("#roteiro").onclick=e=>{if(e.target.id==="roteiro")fecharRoteiro()};
+$("#rotLista").onclick=e=>{const id=e.target.dataset.tira;if(id){alternarRoteiro(id);desenharRoteiro()}};
+$("#roteiro").addEventListener("click",e=>{const s=e.target.dataset.saida;if(!s)return;
+  if(s==="regiao"){SAIDA=null;desenharRoteiro();return}
+  if(!navigator.geolocation){aviso("Este aparelho não informou a localização.");return}
+  e.target.textContent="Localizando…";navigator.geolocation.getCurrentPosition(p=>{e.target.textContent="📍 Onde estou";
+    SAIDA={lat:p.coords.latitude,lon:p.coords.longitude,txt:`${p.coords.latitude},${p.coords.longitude}`,nome:"onde você está agora",gps:true};desenharRoteiro()},
+   ()=>{e.target.textContent="📍 Onde estou";$("#rotInfo").textContent="Não consegui a sua localização. Libere a localização para o app ou use o centro da cidade."},{enableHighAccuracy:true,timeout:15000})});
+$("#rotLimpar").onclick=e=>{if(e.target.textContent!=="Confirmar"){e.target.textContent="Confirmar";return}e.target.textContent="Limpar";ROTEIRO=[];ls.set("roteiro",ROTEIRO);botaoRot();desenharRoteiro()};
+function textoRoteiro(){return [`🗺️ Roteiro de visitas – ${ROT_ORDEM.length} obras`,""].concat(ROT_ORDEM.map((o,i)=>[`${i+1}. ${o.nome}`,`📍 ${textoEndereco(o)}`,o.contato&&o.contato!=="—"?`📞 ${o.contato}`:""].filter(Boolean).join("\n")),"",
+  ...ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: ${t.url}`)).join("\n")}
+$("#rotWpp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(textoRoteiro()),"_blank","noopener");
+$("#rotPdf").onclick=()=>{const L=linhasRel(ROT_ORDEM);$("#roteiro").hidden=true;
+  imprimir(L,`Roteiro de visitas – ${L.length} obras`,"Na ordem de visita",`<p class="sub">${ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: <a href="${t.url}">${esc(t.url.length>90?t.url.slice(0,90)+"…":t.url)}</a>`).join("<br>")}</p>`)};
 // ---- Relatório da lista filtrada (PDF pela impressão do celular, planilha CSV, texto para WhatsApp)
 function descFiltros(){
   const p=[PERTO?`Até ${PERTO.raio} km de você`:`${st.cidade}/${st.uf}, raio de ${st.raio} km`];
@@ -395,7 +462,7 @@ function descFiltros(){
   if(st.pri)p.push({alta:"Prioridade alta",media:"Prioridade média",baixa:"Prioridade baixa",novas:"Só as novas",retorno:"Retornos de hoje"}[st.pri]||st.pri);
   if(st.q)p.push(`Busca: “${st.q}”`);
   return p.join(" · ")}
-function linhasRel(){return ULTIMA.map((o,i)=>{const m=marcas[o.id]||{};const r=rotas(o);
+function linhasRel(lista){return (lista||ULTIMA).map((o,i)=>{const m=marcas[o.id]||{};const r=rotas(o);
   return{n:i+1,obra:o.nome||"",categoria:CAT[o.categoria]||"",fase:((FASES.find(f=>f[0]===o.fase)||[,""])[1])+(o.fase_texto?" – "+o.fase_texto:""),
     prioridade:{alta:"Alta",media:"Média",baixa:"Baixa"}[o.prioridade]||"",porte:PORTE[o.porte]||"",valor:o.valor||"",
     endereco:textoEndereco(o),referencia:o.referencia||"",local:PREC_TXT[o.precisao||"cidade"]||"",km:o._d!=null?Math.round(o._d):"",
@@ -411,20 +478,24 @@ function baixar(conteudo,nome,tipo){const b=new Blob([conteudo],{type:tipo});con
 function abrirRel(){const n=ULTIMA.length;
   $("#relTitulo").textContent=`Relatório de ${n} obra${n===1?"":"s"}`;
   $("#relInfo").innerHTML=n?`Vai sair exatamente a lista que está na tela:<br><b>${esc(descFiltros())}</b>`:"A lista está vazia. Mude os filtros e tente de novo.";
-  ["#relPdf","#relCsv","#relWpp"].forEach(s=>$(s).disabled=!n);
+  ["#relPdf","#relCsv","#relWpp","#relRot"].forEach(s=>$(s).disabled=!n);
   const teste=new File(["x"],"t.csv",{type:"text/csv"});$("#relArq").hidden=!(n&&navigator.canShare&&navigator.canShare({files:[teste]}));
   $("#rel").hidden=false}
 function fecharRel(){$("#rel").hidden=true}
-$("#relBtn").onclick=abrirRel;$("#relFechar").onclick=fecharRel;$("#rel").onclick=e=>{if(e.target.id==="rel")fecharRel()};
-$("#relPdf").onclick=()=>{const L=linhasRel();
-  $("#impressao").innerHTML=`<h1>Caça Obra – ${L.length} obra${L.length===1?"":"s"}</h1><p class="sub">${esc(descFiltros())} · gerado em ${dataHoje()}</p>
+$("#relBtn").onclick=abrirRel;
+$("#relRot").onclick=()=>{const novos=ULTIMA.map(o=>o.id).filter(id=>!ROTEIRO.includes(id));const cabe=Math.max(0,MAX_ROT-ROTEIRO.length);
+  ROTEIRO=ROTEIRO.concat(novos.slice(0,cabe));ls.set("roteiro",ROTEIRO);botaoRot();fecharRel();abrirRoteiro();
+  if(novos.length>cabe)$("#rotInfo").insertAdjacentHTML("afterbegin",`<b>Entraram só ${cabe} das ${novos.length} obras (máximo de ${MAX_ROT} por roteiro). Filtre mais para escolher melhor.</b><br>`)};$("#relFechar").onclick=fecharRel;$("#rel").onclick=e=>{if(e.target.id==="rel")fecharRel()};
+$("#relPdf").onclick=()=>{imprimir(linhasRel(),`Caça Obra – ${ULTIMA.length} obra${ULTIMA.length===1?"":"s"}`,descFiltros());fecharRel()};
+function imprimir(L,titulo,sub,extra){
+  $("#impressao").innerHTML=`<h1>${esc(titulo)}</h1><p class="sub">${esc(sub)} · gerado em ${dataHoje()}</p>${extra||""}
   <table><thead><tr><th>Nº</th><th>Obra</th><th>Fase / prioridade</th><th>Endereço</th><th>Empresa e contato</th><th>Meu acompanhamento</th></tr></thead><tbody>${L.map(l=>`<tr>
   <td>${l.n}</td><td><b>${esc(l.obra)}</b><br><small>${esc([l.categoria,l.porte,l.valor].filter(Boolean).join(" · "))}</small></td>
   <td>${esc(l.fase)}<br><small>Prioridade ${esc(l.prioridade.toLowerCase())}</small></td>
   <td>${esc(l.endereco)}${l.referencia?`<br><small>${esc(l.referencia)}</small>`:""}<br><small>${esc(l.local)}${l.km!==""?` · ${l.km} km`:""}</small></td>
   <td>${esc(l.empresa)}${l.contato?`<br>${esc(l.contato)}`:""}</td>
   <td>${esc([l.status,l.retorno?"retornar "+l.retorno:"",l.nota].filter(Boolean).join(" · "))}</td></tr>`).join("")}</tbody></table>`;
-  fecharRel();setTimeout(()=>window.print(),100)};
+  setTimeout(()=>window.print(),100)}
 $("#relCsv").onclick=()=>baixar(csvRel(),nomeArq("csv"),"text/csv;charset=utf-8");
 $("#relArq").onclick=async()=>{const f=new File([csvRel()],nomeArq("csv"),{type:"text/csv"});
   try{await navigator.share({files:[f],title:"Caça Obra",text:`${ULTIMA.length} obras – ${descFiltros()}`})}catch(e){}};
@@ -433,7 +504,7 @@ $("#relWpp").onclick=()=>{const L=linhasRel();const MAX=25;
   if(L.length>MAX)t.push(`… e mais ${L.length-MAX}. Para a lista inteira use a planilha ou o PDF.`);
   window.open("https://wa.me/?text="+encodeURIComponent(t.join("\n")),"_blank","noopener")};
 $("#rotaFechar").onclick=fecharRota;$("#rota").onclick=e=>{if(e.target.id==="rota")fecharRota()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){fecharRota();fecharRel();$("#modal").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){fecharRota();fecharRel();$("#roteiro").hidden=true;$("#modal").hidden=true}});
 $("#rotaCopiar").onclick=e=>{const t=e.target.dataset.txt;navigator.clipboard?.writeText(t).then(()=>{e.target.textContent="Copiado"}).catch(()=>{e.target.textContent=t})};
 function novaSemana(o){if(!o.primeira_vez)return false;return (Date.now()-new Date(o.primeira_vez).getTime())<8*864e5}
 
@@ -476,7 +547,7 @@ function ficha(o){
     <textarea class="nota" data-nota="${esc(o.id)}" placeholder="Minha anotação…" rows="1">${esc(m.n||"")}</textarea>
     <div class="rod"><select data-status="${esc(o.id)}" aria-label="Situação">${STATUS.map(s=>`<option ${s===(m.s||"Nova")?"selected":""}>${s}</option>`).join("")}</select>
      <select data-ret="${esc(o.id)}" aria-label="Lembrete de retorno"><option value="0">${m.r?"Tirar retorno":"Retorno…"}</option><option value="1">Amanhã</option><option value="3">Em 3 dias</option><option value="7">Em 7 dias</option><option value="15">Em 15 dias</option><option value="30">Em 30 dias</option></select>
-     <span class="row"><button class="mini waze" data-rota="${esc(o.id)}">Rota</button><a class="mini wpp" href="https://wa.me/?text=${encodeURIComponent(textoCompartilhar(o))}" target="_blank" rel="noopener">Compartilhar</a>${o.fonte&&/^https?:/.test(o.fonte)?`<a class="mini" href="${esc(o.fonte)}" target="_blank" rel="noopener">Fonte</a>`:""}${o.minha?`<button class="mini" data-apaga="${esc(o.id)}">Apagar</button>`:""}</span></div>
+     <span class="row"><button class="mini waze" data-rota="${esc(o.id)}">Rota</button><button class="mini rot ${ROTEIRO.includes(o.id)?"on":""}" data-roteiro="${esc(o.id)}">${ROTEIRO.includes(o.id)?"✓ No roteiro":"＋ Roteiro"}</button><a class="mini wpp" href="https://wa.me/?text=${encodeURIComponent(textoCompartilhar(o))}" target="_blank" rel="noopener">Compartilhar</a>${o.fonte&&/^https?:/.test(o.fonte)?`<a class="mini" href="${esc(o.fonte)}" target="_blank" rel="noopener">Fonte</a>`:""}${o.minha?`<button class="mini" data-apaga="${esc(o.id)}">Apagar</button>`:""}</span></div>
     <div style="font-size:12px;color:var(--muted)">${esc(o.origem||"")}${o.data_fonte?` · ${esc(/^\d{4}-\d{2}-\d{2}/.test(o.data_fonte)?o.data_fonte.slice(0,10).split("-").reverse().join("/"):o.data_fonte)}`:""}</div>
    </div></article>`;
 }
@@ -488,6 +559,7 @@ $("#lista").addEventListener("change",e=>{const id=e.target.dataset.status,rid=e
 $("#lista").addEventListener("input",e=>{const id=e.target.dataset.nota;if(id){marcas[id]={...(marcas[id]||{}),n:e.target.value};ls.set("marcas",marcas)}});
 $("#lista").addEventListener("click",e=>{
   const c=e.target.dataset.copia;if(c!=null){navigator.clipboard?.writeText(c).then(()=>{e.target.textContent="Copiado"}).catch(()=>{const s=e.target.parentNode.querySelector(".num");const r=document.createRange();r.selectNodeContents(s);getSelection().removeAllRanges();getSelection().addRange(r)})}
+  const rt=e.target.dataset.roteiro;if(rt){alternarRoteiro(rt);const on=ROTEIRO.includes(rt);e.target.classList.toggle("on",on);e.target.textContent=on?"✓ No roteiro":"＋ Roteiro";return}
   const ro=e.target.dataset.rota;if(ro){const o=ULTIMA.find(x=>x.id===ro);if(o)abrirRota(o);return}
   if(e.target.id==="mais"){MOSTRAR+=PASSO;render(true);return}
   const a=e.target.dataset.apaga;if(a){if(e.target.textContent!=="Confirmar"){e.target.textContent="Confirmar";return}minhas=minhas.filter(o=>o.id!==a);ls.set("minhas",minhas);render()}
@@ -601,7 +673,7 @@ async function iniciar(){
   chips($("#fCat"),Object.entries(CAT),st.cat,render);
   chips($("#fFase"),FASES,st.fase,render);
   chips($("#fPorte"),Object.entries(PORTE),st.porte,render);
-  txtRegiao();render();
+  txtRegiao();render();botaoRot();
 }
 iniciar();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
