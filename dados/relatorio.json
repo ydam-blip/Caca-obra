@@ -1,27 +1,27 @@
 {
- "data": "2026-11-23 22:11",
+ "data": "2026-11-30 16:40",
  "status": "ok",
  "alertas": [],
- "licitacoes_lidas": 6588,
- "obras_pncp": 117,
- "novas_semana": 4,
- "com_vencedor": 8,
- "pesquisa_manual": 59,
+ "licitacoes_lidas": 6628,
+ "obras_pncp": 151,
+ "novas_semana": 36,
+ "com_vencedor": 13,
+ "pesquisa_manual": 62,
  "localizacao": {
-  "rua": 16,
-  "via": 139,
-  "bairro": 33,
-  "orgao": 84,
-  "cidade": 304
+  "rua": 23,
+  "via": 213,
+  "bairro": 38,
+  "orgao": 115,
+  "cidade": 224
  },
  "cno": {
   "status": "ok",
   "foto": "2026-01-28",
-  "dias_de_atraso": 299,
+  "dias_de_atraso": 306,
   "obras": 400,
   "gb": 0.0,
   "ja_na_lista": 0
  },
- "consultas": 336,
- "falhas": 2
+ "consultas": 315,
+ "falhas": 34
 }
