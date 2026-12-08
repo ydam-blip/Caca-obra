@@ -9761,9 +9761,12 @@
   "cno": "900229488979",
   "area_m2": 3600.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.02877,
+  "lon": -51.231,
+  "precisao": "rua",
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900253751372",
@@ -9790,9 +9793,11 @@
   "cno": "900253751372",
   "area_m2": 3588.97,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "bairro",
+  "lat": -29.87578,
+  "lon": -51.15487,
+  "bairro": "Brigadeira",
+  "geo_ok": true
  },
  {
   "id": "cno-900236376770",
@@ -9819,9 +9824,12 @@
   "cno": "900236376770",
   "area_m2": 3583.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.04691,
+  "lon": -51.21859,
+  "bairro": "Menino Deus",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900246107575",
@@ -9848,9 +9856,12 @@
   "cno": "900246107575",
   "area_m2": 3567.09,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.11276,
+  "lon": -51.2492,
+  "precisao": "via",
+  "bairro": "Tristeza",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900248747772",
@@ -9877,9 +9888,12 @@
   "cno": "900248747772",
   "area_m2": 3562.43,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.7545,
-  "lon": -51.1498
+  "precisao": "via",
+  "lat": -29.78706,
+  "lon": -51.14527,
+  "bairro": "Cristo Rei",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900217245179",
@@ -9906,9 +9920,12 @@
   "cno": "900217245179",
   "area_m2": 3560.26,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.02503,
+  "lon": -51.18864,
+  "bairro": "Montserrat",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900267699570",
@@ -9935,9 +9952,12 @@
   "cno": "900267699570",
   "area_m2": 3555.92,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.07667,
+  "lon": -51.19941,
+  "bairro": "Glória",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900225530270",
@@ -9964,9 +9984,12 @@
   "cno": "900225530270",
   "area_m2": 3543.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.03822,
+  "lon": -51.19582,
+  "precisao": "via",
+  "bairro": "Rio Branco",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900233554273",
@@ -9993,9 +10016,11 @@
   "cno": "900233554273",
   "area_m2": 3528.83,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5836,
-  "lon": -51.0898
+  "precisao": "bairro",
+  "lat": -29.58561,
+  "lon": -51.09519,
+  "bairro": "Primavera",
+  "geo_ok": true
  },
  {
   "id": "cno-900268722177",
@@ -10022,9 +10047,12 @@
   "cno": "900268722177",
   "area_m2": 3505.76,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5995,
-  "lon": -51.1533
+  "precisao": "via",
+  "lat": -29.61994,
+  "lon": -51.13723,
+  "bairro": "União",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900265729170",
@@ -10051,9 +10079,12 @@
   "cno": "900265729170",
   "area_m2": 3474.8,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.11015,
+  "lon": -51.10176,
+  "bairro": "Lomba do Pinheiro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900215895174",
@@ -10080,9 +10111,12 @@
   "cno": "900215895174",
   "area_m2": 3444.98,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.7545,
-  "lon": -51.1498
+  "precisao": "via",
+  "lat": -29.76776,
+  "lon": -51.13657,
+  "bairro": "São José",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900225521079",
@@ -10109,9 +10143,12 @@
   "cno": "900225521079",
   "area_m2": 3420.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.0388,
+  "lon": -51.21339,
+  "bairro": "Farroupilha",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900243453476",
@@ -10138,9 +10175,12 @@
   "cno": "900243453476",
   "area_m2": 3417.27,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.03404,
+  "lon": -51.1875,
+  "bairro": "Bela Vista",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900216120479",
@@ -10167,9 +10207,12 @@
   "cno": "900216120479",
   "area_m2": 3416.28,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.01213,
+  "lon": -51.15783,
+  "bairro": "Cristo Redentor",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900237828574",
@@ -10196,9 +10239,12 @@
   "cno": "900237828574",
   "area_m2": 3369.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.04379,
+  "lon": -51.16713,
+  "bairro": "Bom Jesus",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900220063072",
@@ -10225,9 +10271,12 @@
   "cno": "900220063072",
   "area_m2": 3357.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.8525,
-  "lon": -51.2837
+  "precisao": "via",
+  "lat": -29.86432,
+  "lon": -51.25993,
+  "bairro": "Pedreira",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900226732177",
@@ -10254,9 +10303,12 @@
   "cno": "900226732177",
   "area_m2": 3339.05,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6535,
-  "lon": -51.1843
+  "precisao": "via",
+  "lat": -29.63584,
+  "lon": -51.16684,
+  "bairro": "Rosas",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900206655575",
@@ -10283,9 +10335,12 @@
   "cno": "900206655575",
   "area_m2": 3332.22,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "rua",
+  "lat": -29.92181,
+  "lon": -51.17995,
+  "bairro": "Centro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900265870074",
@@ -10312,9 +10367,11 @@
   "cno": "900265870074",
   "area_m2": 3294.25,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "bairro",
+  "lat": -29.87578,
+  "lon": -51.15487,
+  "bairro": "Brigadeira",
+  "geo_ok": true
  },
  {
   "id": "cno-900224085872",
@@ -10341,9 +10398,12 @@
   "cno": "900224085872",
   "area_m2": 3270.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6875,
-  "lon": -51.1328
+  "precisao": "via",
+  "lat": -29.72554,
+  "lon": -51.13127,
+  "bairro": "Santo Afonso",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900266908464",
@@ -10355,14 +10415,14 @@
   "categoria": "predio",
   "fase": "em_obra",
   "fase_texto": "Ativa no CNO em 28/01/2026 – início 01/12/2025",
-  "prioridade": "alta",
+  "prioridade": "media",
   "porte": "medio",
   "valor": "3.266 m² de área",
   "responsavel": "Pessoa física (Incorporadora)",
   "construtora": "",
   "contato": "",
   "previsao": "",
-  "dica": "Obra grande iniciada há menos de 1 ano: estrutura e pisos devem estar em andamento. Vá ao endereço e procure o engenheiro ou o mestre de obras.",
+  "dica": "Obra ativa há mais de 1 ano: confira no local a fase (ainda pode ter lajes, pisos, calçadas e muros).",
   "fonte": "https://basedosdados.org/dataset/062621e9-5aa0-4903-852d-619ae54393d2",
   "data_fonte": "01/12/2025",
   "data_iso": "2025-12-01",
@@ -10370,9 +10430,12 @@
   "cno": "900266908464",
   "area_m2": 3266.34,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -29.9857,
+  "lon": -51.11967,
+  "precisao": "via",
+  "bairro": "Sarandi",
+  "geo_ok": true,
+  "referencia": "perto de Praça Francisco José Martins (~420 m)"
  },
  {
   "id": "cno-900250065775",
@@ -10399,9 +10462,12 @@
   "cno": "900250065775",
   "area_m2": 3255.6,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6349,
-  "lon": -51.0064
+  "precisao": "via",
+  "lat": -29.63839,
+  "lon": -50.96582,
+  "bairro": "Sapiranga",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900245771175",
@@ -10428,9 +10494,12 @@
   "cno": "900245771175",
   "area_m2": 3251.95,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.00517,
+  "lon": -51.09482,
+  "bairro": "Rubem Berta",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900252704571",
@@ -10457,9 +10526,12 @@
   "cno": "900252704571",
   "area_m2": 3223.45,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.03141,
+  "lon": -51.22983,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900215534579",
@@ -10486,9 +10558,12 @@
   "cno": "900215534579",
   "area_m2": 3218.94,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -29.99964,
+  "lon": -51.13733,
+  "bairro": "Sarandi",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900237005177",
@@ -10544,9 +10619,12 @@
   "cno": "900220445371",
   "area_m2": 3213.09,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9413,
-  "lon": -50.9869
+  "precisao": "via",
+  "lat": -29.94192,
+  "lon": -50.95353,
+  "bairro": "Moradas do Sobrado",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900218783376",
@@ -10573,9 +10651,12 @@
   "cno": "900218783376",
   "area_m2": 3209.56,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "via",
+  "lat": -29.91657,
+  "lon": -51.14428,
+  "bairro": "Estância Velha",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900217256578",
@@ -10602,9 +10683,12 @@
   "cno": "900217256578",
   "area_m2": 3208.48,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9413,
-  "lon": -50.9869
+  "precisao": "via",
+  "lat": -29.91877,
+  "lon": -50.99817,
+  "bairro": "Parque Conceição",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900217241070",
@@ -10631,9 +10715,12 @@
   "cno": "900217241070",
   "area_m2": 3200.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.05531,
+  "lon": -51.18695,
+  "bairro": "Jardim Botânico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900223782672",
@@ -10660,9 +10747,12 @@
   "cno": "900223782672",
   "area_m2": 3178.22,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.07238,
+  "lon": -51.22721,
+  "bairro": "Santa Tereza",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900238259770",
@@ -10689,9 +10779,12 @@
   "cno": "900238259770",
   "area_m2": 3160.93,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.1086,
-  "lon": -51.3233
+  "precisao": "via",
+  "lat": -30.11599,
+  "lon": -51.37409,
+  "bairro": "Columbia City",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900253232878",
@@ -10718,9 +10811,11 @@
   "cno": "900253232878",
   "area_m2": 3158.8,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6824,
-  "lon": -51.4679
+  "precisao": "bairro",
+  "lat": -29.67307,
+  "lon": -51.44726,
+  "bairro": "São João",
+  "geo_ok": true
  },
  {
   "id": "cno-900242820576",
@@ -10747,9 +10842,12 @@
   "cno": "900242820576",
   "area_m2": 3144.45,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6875,
-  "lon": -51.1328
+  "precisao": "via",
+  "lat": -29.67134,
+  "lon": -51.15096,
+  "bairro": "Petrópolis",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900235100473",
@@ -10776,9 +10874,11 @@
   "cno": "900235100473",
   "area_m2": 3126.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.1086,
-  "lon": -51.3233
+  "precisao": "bairro",
+  "lat": -30.0916,
+  "lon": -51.32821,
+  "bairro": "Santa Rita",
+  "geo_ok": true
  },
  {
   "id": "cno-900211556476",
@@ -10805,9 +10905,12 @@
   "cno": "900211556476",
   "area_m2": 3123.82,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.02824,
+  "lon": -51.16815,
+  "bairro": "Três Figueiras",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900264748879",
@@ -10834,9 +10937,11 @@
   "cno": "900264748879",
   "area_m2": 3120.91,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.1086,
-  "lon": -51.3233
+  "precisao": "bairro",
+  "lat": -30.10804,
+  "lon": -51.32806,
+  "bairro": "Parque 35",
+  "geo_ok": true
  },
  {
   "id": "cno-900208679073",
@@ -10863,9 +10968,12 @@
   "cno": "900208679073",
   "area_m2": 3118.32,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9914,
-  "lon": -51.0809
+  "precisao": "via",
+  "lat": -29.99657,
+  "lon": -51.02685,
+  "bairro": "Estância Grande",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900213850478",
@@ -10892,9 +11000,12 @@
   "cno": "900213850478",
   "area_m2": 3115.14,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.06717,
+  "lon": -51.2361,
+  "bairro": "Praia de Belas",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900205797378",
@@ -10921,9 +11032,12 @@
   "cno": "900205797378",
   "area_m2": 3076.7,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "via",
+  "lat": -29.89474,
+  "lon": -51.17064,
+  "bairro": "Igara",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900228616870",
@@ -10950,9 +11064,12 @@
   "cno": "900228616870",
   "area_m2": 3068.85,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.06199,
+  "lon": -51.18629,
+  "bairro": "Partenon",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900228614978",
@@ -10979,9 +11096,12 @@
   "cno": "900228614978",
   "area_m2": 3068.85,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.06199,
+  "lon": -51.18629,
+  "bairro": "Partenon",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900247821172",
@@ -11008,9 +11128,12 @@
   "cno": "900247821172",
   "area_m2": 3058.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0875,
-  "lon": -51.7275
+  "precisao": "rua",
+  "lat": -30.09085,
+  "lon": -51.73488,
+  "bairro": "Centro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900223855271",
@@ -11037,9 +11160,12 @@
   "cno": "900223855271",
   "area_m2": 3022.02,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.00987,
+  "lon": -51.18427,
+  "bairro": "São João",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900270480773",
@@ -11066,9 +11192,12 @@
   "cno": "900270480773",
   "area_m2": 3014.71,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.022,
+  "lon": -51.19386,
+  "bairro": "Auxiliadora",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900250318376",
@@ -11095,9 +11224,12 @@
   "cno": "900250318376",
   "area_m2": 3000.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.05382,
+  "lon": -51.18038,
+  "precisao": "via",
+  "bairro": "Jardim Botânico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900240878079",
@@ -11124,9 +11256,12 @@
   "cno": "900240878079",
   "area_m2": 3000.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -29.98434,
+  "lon": -51.18249,
+  "bairro": "Humaitá",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900251446175",
@@ -11153,9 +11288,12 @@
   "cno": "900251446175",
   "area_m2": 3000.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "via",
+  "lat": -29.90699,
+  "lon": -51.1482,
+  "bairro": "Estância Velha",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900240276574",
@@ -11182,9 +11320,12 @@
   "cno": "900240276574",
   "area_m2": 2995.75,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.852,
-  "lon": -51.1841
+  "precisao": "via",
+  "lat": -29.85459,
+  "lon": -51.16578,
+  "bairro": "Liberdade",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900269394576",
@@ -11211,9 +11352,12 @@
   "cno": "900269394576",
   "area_m2": 2995.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.852,
-  "lon": -51.1841
+  "precisao": "via",
+  "lat": -29.83211,
+  "lon": -51.16845,
+  "bairro": "Três Portos",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900242848279",
@@ -11240,9 +11384,12 @@
   "cno": "900242848279",
   "area_m2": 2993.13,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.02131,
+  "lon": -51.21347,
+  "bairro": "Floresta",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900261762278",
@@ -11269,9 +11416,12 @@
   "cno": "900261762278",
   "area_m2": 2989.69,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.8276,
-  "lon": -51.145
+  "precisao": "rua",
+  "lat": -29.85741,
+  "lon": -51.10673,
+  "bairro": "Costa do Morro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900209146874",
@@ -11298,9 +11448,12 @@
   "cno": "900209146874",
   "area_m2": 2971.2,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.852,
-  "lon": -51.1841
+  "precisao": "via",
+  "lat": -29.86202,
+  "lon": -51.13613,
+  "bairro": "Jardim Planalto",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900246353972",
@@ -11327,9 +11480,12 @@
   "cno": "900246353972",
   "area_m2": 2967.36,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6747,
-  "lon": -51.0606
+  "precisao": "via",
+  "lat": -29.66656,
+  "lon": -51.06192,
+  "bairro": "Metzler",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900223589579",
@@ -11356,9 +11512,12 @@
   "cno": "900223589579",
   "area_m2": 2936.96,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.03246,
+  "lon": -51.18857,
+  "bairro": "Bela Vista",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900264623675",
@@ -11385,9 +11544,11 @@
   "cno": "900264623675",
   "area_m2": 2936.28,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6747,
-  "lon": -51.0606
+  "precisao": "bairro",
+  "lat": -29.67099,
+  "lon": -51.07867,
+  "bairro": "Ipiranga",
+  "geo_ok": true
  },
  {
   "id": "cno-900226356574",
@@ -11414,9 +11575,12 @@
   "cno": "900226356574",
   "area_m2": 2917.13,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.03127,
+  "lon": -51.23263,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900228953071",
@@ -11443,9 +11607,12 @@
   "cno": "900228953071",
   "area_m2": 2910.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.00768,
+  "lon": -51.15343,
+  "precisao": "via",
+  "bairro": "Jardim Lindóia",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900271242271",
@@ -11472,9 +11639,12 @@
   "cno": "900271242271",
   "area_m2": 2902.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.7545,
-  "lon": -51.1498
+  "precisao": "rua",
+  "lat": -29.79591,
+  "lon": -51.14841,
+  "bairro": "Cristo Rei",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900246417770",
@@ -11501,9 +11671,11 @@
   "cno": "900246417770",
   "area_m2": 2901.88,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0819,
-  "lon": -51.0194
+  "precisao": "bairro",
+  "lat": -30.06584,
+  "lon": -51.09151,
+  "bairro": "Cecília",
+  "geo_ok": true
  },
  {
   "id": "cno-900233555279",
@@ -11530,9 +11702,12 @@
   "cno": "900233555279",
   "area_m2": 2868.55,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5836,
-  "lon": -51.0898
+  "precisao": "via",
+  "lat": -29.5792,
+  "lon": -51.1033,
+  "bairro": "Bela Vista",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900270428965",
@@ -11559,9 +11734,12 @@
   "cno": "900270428965",
   "area_m2": 2858.87,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.02384,
+  "lon": -51.21398,
+  "precisao": "via",
+  "bairro": "Floresta",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900212770775",
@@ -11588,9 +11766,12 @@
   "cno": "900212770775",
   "area_m2": 2855.72,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.16194,
+  "lon": -51.19308,
+  "bairro": "Hípica",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900259042779",
@@ -11617,9 +11798,12 @@
   "cno": "900259042779",
   "area_m2": 2852.29,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.8276,
-  "lon": -51.145
+  "precisao": "via",
+  "lat": -29.82,
+  "lon": -51.15945,
+  "bairro": "Piratini",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900205416378",
@@ -11646,9 +11830,12 @@
   "cno": "900205416378",
   "area_m2": 2839.16,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.02973,
+  "lon": -51.22187,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900264108770",
@@ -11675,9 +11862,12 @@
   "cno": "900264108770",
   "area_m2": 2829.53,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9472,
-  "lon": -51.1016
+  "precisao": "via",
+  "lat": -29.88268,
+  "lon": -51.08337,
+  "bairro": "Jardim Betânia",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900256611577",
@@ -11704,9 +11894,12 @@
   "cno": "900256611577",
   "area_m2": 2825.52,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.03393,
+  "lon": -51.18295,
+  "precisao": "rua",
+  "bairro": "Petrópolis",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900270559373",
@@ -11733,9 +11926,12 @@
   "cno": "900270559373",
   "area_m2": 2780.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.04364,
+  "lon": -51.23093,
+  "bairro": "Praia de Belas",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900208222073",
@@ -11762,9 +11958,12 @@
   "cno": "900208222073",
   "area_m2": 2763.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -29.98352,
+  "lon": -51.16621,
+  "bairro": "",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900247536377",
@@ -11791,9 +11990,12 @@
   "cno": "900247536377",
   "area_m2": 2752.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6875,
-  "lon": -51.1328
+  "precisao": "via",
+  "lat": -29.66904,
+  "lon": -51.10756,
+  "bairro": "Hamburgo Velho",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900251501975",
@@ -11820,9 +12022,12 @@
   "cno": "900251501975",
   "area_m2": 2734.44,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.7545,
-  "lon": -51.1498
+  "precisao": "via",
+  "lat": -29.77326,
+  "lon": -51.13194,
+  "bairro": "Rio Branco",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900236146270",
@@ -11849,9 +12054,12 @@
   "cno": "900236146270",
   "area_m2": 2723.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.00545,
+  "lon": -51.19943,
+  "bairro": "Navegantes",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900217542677",
@@ -11878,9 +12086,12 @@
   "cno": "900217542677",
   "area_m2": 2694.88,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.02718,
+  "lon": -51.21725,
+  "bairro": "Floresta",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900261879871",
@@ -11907,9 +12118,12 @@
   "cno": "900261879871",
   "area_m2": 2682.34,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5995,
-  "lon": -51.1533
+  "precisao": "via",
+  "lat": -29.60951,
+  "lon": -51.17246,
+  "bairro": "Jardim Buhler",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900262980370",
@@ -11936,9 +12150,11 @@
   "cno": "900262980370",
   "area_m2": 2679.72,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6875,
-  "lon": -51.1328
+  "precisao": "bairro",
+  "lat": -29.66795,
+  "lon": -51.11736,
+  "bairro": "Vila Nova",
+  "geo_ok": true
  },
  {
   "id": "cno-900258106977",
@@ -11965,9 +12181,12 @@
   "cno": "900258106977",
   "area_m2": 2661.35,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.02978,
+  "lon": -51.23409,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": "perto de Posto Ipiranga (~120 m)"
  },
  {
   "id": "cno-900268316871",
@@ -11994,9 +12213,12 @@
   "cno": "900268316871",
   "area_m2": 2652.82,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9472,
-  "lon": -51.1016
+  "precisao": "via",
+  "lat": -29.86613,
+  "lon": -51.12301,
+  "bairro": "Meu Rincão",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900225377570",
@@ -12023,9 +12245,12 @@
   "cno": "900225377570",
   "area_m2": 2649.32,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.0423,
+  "lon": -51.18786,
+  "bairro": "Petrópolis",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900232748471",
@@ -12052,9 +12277,12 @@
   "cno": "900232748471",
   "area_m2": 2635.65,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5995,
-  "lon": -51.1533
+  "precisao": "via",
+  "lat": -29.61979,
+  "lon": -51.16588,
+  "bairro": "Bom Jardim",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900218418778",
@@ -12081,9 +12309,12 @@
   "cno": "900218418778",
   "area_m2": 2624.67,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "via",
+  "lat": -29.95264,
+  "lon": -51.16813,
+  "bairro": "Niterói",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900264082276",
@@ -12110,9 +12341,12 @@
   "cno": "900264082276",
   "area_m2": 2620.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.03525,
+  "lon": -51.20652,
+  "precisao": "via",
+  "bairro": "Rio Branco",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900260995176",
@@ -12139,9 +12373,12 @@
   "cno": "900260995176",
   "area_m2": 2600.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9128,
-  "lon": -51.1857
+  "precisao": "via",
+  "lat": -29.94663,
+  "lon": -51.16027,
+  "bairro": "Niterói",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900212319575",
@@ -12168,9 +12405,12 @@
   "cno": "900212319575",
   "area_m2": 2600.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.1086,
-  "lon": -51.3233
+  "lat": -30.11292,
+  "lon": -51.33121,
+  "precisao": "rua",
+  "bairro": "Centro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900225276574",
@@ -12197,9 +12437,12 @@
   "cno": "900225276574",
   "area_m2": 2582.7,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9914,
-  "lon": -51.0809
+  "precisao": "rua",
+  "lat": -29.99684,
+  "lon": -51.01856,
+  "bairro": "Estância Grande",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900224643965",
@@ -12226,9 +12469,12 @@
   "cno": "900224643965",
   "area_m2": 2582.7,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9914,
-  "lon": -51.0809
+  "lat": -29.99684,
+  "lon": -51.01856,
+  "precisao": "rua",
+  "bairro": "Estância Grande",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900254446270",
@@ -12255,9 +12501,12 @@
   "cno": "900254446270",
   "area_m2": 2580.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.9413,
-  "lon": -50.9869
+  "precisao": "via",
+  "lat": -29.94416,
+  "lon": -50.98719,
+  "bairro": "Parque Ely",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900268464372",
@@ -12284,9 +12533,12 @@
   "cno": "900268464372",
   "area_m2": 2567.56,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.6349,
-  "lon": -51.0064
+  "precisao": "via",
+  "lat": -29.64907,
+  "lon": -51.02277,
+  "bairro": "Sapiranga",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900271516377",
@@ -12313,9 +12565,12 @@
   "cno": "900271516377",
   "area_m2": 2557.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "lat": -30.02513,
+  "lon": -51.20146,
+  "precisao": "via",
+  "bairro": "Moinhos de Vento",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900269636678",
@@ -12342,9 +12597,12 @@
   "cno": "900269636678",
   "area_m2": 2553.1,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.0328,
+  "lon": -51.23106,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900259990977",
@@ -12371,9 +12629,12 @@
   "cno": "900259990977",
   "area_m2": 2550.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "rua",
+  "lat": -30.03667,
+  "lon": -51.23517,
+  "bairro": "Centro Histórico",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900223489477",
@@ -12400,9 +12661,12 @@
   "cno": "900223489477",
   "area_m2": 2520.47,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -30.0318,
-  "lon": -51.2065
+  "precisao": "via",
+  "lat": -30.03727,
+  "lon": -51.18494,
+  "bairro": "Petrópolis",
+  "geo_ok": true,
+  "referencia": "perto de Nacional Nilópolis (~130 m)"
  },
  {
   "id": "cno-900230292477",
@@ -12429,9 +12693,12 @@
   "cno": "900230292477",
   "area_m2": 2518.0,
   "primeira_vez": "2026-11-23",
-  "precisao": "cidade",
-  "lat": -29.5175,
-  "lon": -51.1798
+  "precisao": "rua",
+  "lat": -29.59721,
+  "lon": -51.1616,
+  "bairro": "Centro",
+  "geo_ok": true,
+  "referencia": ""
  },
  {
   "id": "cno-900213683870",
