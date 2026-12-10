@@ -422,18 +422,20 @@ function obrasRoteiro(){const t=todas();return ROTEIRO.map(id=>t.find(o=>o.id===
 function botaoRot(){const n=ROTEIRO.length;$("#rotBtn").hidden=!n;$("#rotBtn").textContent=`🗺️ Roteiro (${n})`}
 function alternarRoteiro(id){if(ROTEIRO.includes(id))ROTEIRO=ROTEIRO.filter(x=>x!==id);else if(ROTEIRO.length>=MAX_ROT){aviso(`O roteiro já tem ${MAX_ROT} obras, que é o máximo. Tire alguma antes.`);return}else ROTEIRO.push(id);ls.set("roteiro",ROTEIRO);botaoRot()}
 function ordenarRoteiro(obras,ini){const pts=obras.filter(o=>o.lat!=null),sem=obras.filter(o=>o.lat==null);if(!pts.length)return sem;
-  const D=(a,b)=>dist(a.lat,a.lon,b.lat,b.lon);const rota=[];let atual=ini,rest=pts.slice();
+  // Vai da mais perto de quem sai para a mais longe: a última parada é a obra mais distante da saída; no meio, o caminho mais curto.
+  const D=(a,b)=>dist(a.lat,a.lon,b.lat,b.lon);let fi=0;pts.forEach((o,i)=>{if(D(ini,o)>D(ini,pts[fi]))fi=i});const fim=pts[fi];
+  const rota=[];let atual=ini,rest=pts.filter((_,i)=>i!==fi);
   while(rest.length){let bi=0,bd=1e9;rest.forEach((o,i)=>{const d=D(atual,o);if(d<bd){bd=d;bi=i}});atual=rest[bi];rota.push(atual);rest.splice(bi,1)}
-  // ajustes: desfaz cruzamentos (2-opt, a última parada também pode mudar) e muda de lugar grupinhos de 1 a 3 paradas fora de ordem (or-opt)
-  let P=[ini,...rota];const n=P.length;let melhorou=true,voltas=0;
+  // ajustes: desfaz cruzamentos (2-opt) e muda de lugar grupinhos de 1 a 3 paradas fora de ordem (or-opt); saída e última ficam fixas
+  let P=[ini,...rota,fim];const n=P.length;let melhorou=true,voltas=0;
   while(melhorou&&voltas++<60){melhorou=false;
-    for(let i=1;i<n-1;i++)for(let k=i+1;k<n;k++){const fim=k+1<n;
-      if(D(P[i-1],P[k])+(fim?D(P[i],P[k+1]):0)<D(P[i-1],P[i])+(fim?D(P[k],P[k+1]):0)-0.01){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());melhorou=true}}
-    for(let L=1;L<=3;L++)for(let i=1;i+L<=n;i++){const seg=P.slice(i,i+L),depois=P[i+L];
-      const ganhoTirar=D(P[i-1],seg[0])+(depois?D(seg[L-1],depois)-D(P[i-1],depois):0);
+    for(let i=1;i<n-2;i++)for(let k=i+1;k<n-1;k++){
+      if(D(P[i-1],P[k])+D(P[i],P[k+1])<D(P[i-1],P[i])+D(P[k],P[k+1])-0.01){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());melhorou=true}}
+    for(let L=1;L<=3;L++)for(let i=1;i+L<=n-1;i++){const seg=P.slice(i,i+L),depois=P[i+L];
+      const ganhoTirar=D(P[i-1],seg[0])+D(seg[L-1],depois)-D(P[i-1],depois);
       const R=P.slice(0,i).concat(P.slice(i+L));let melhor=null,bg=0.01;
-      for(let j=0;j<R.length;j++){if(j===i-1)continue;const a=R[j],b=R[j+1];
-        for(const sg of [seg,seg.slice().reverse()]){const g=ganhoTirar-(D(a,sg[0])+(b?D(sg[L-1],b)-D(a,b):0));if(g>bg){bg=g;melhor=[j,sg]}}}
+      for(let j=0;j<R.length-1;j++){if(j===i-1)continue;const a=R[j],b=R[j+1];
+        for(const sg of [seg,seg.slice().reverse()]){const g=ganhoTirar-(D(a,sg[0])+D(sg[L-1],b)-D(a,b));if(g>bg){bg=g;melhor=[j,sg]}}}
       if(melhor){R.splice(melhor[0]+1,0,...melhor[1]);P=R;melhorou=true}}}
   return [...P.slice(1),...sem]}
 function parada(o){const d=destino(o);return d.ll||d.q}
@@ -459,10 +461,11 @@ function kmEntre(l){let k=0;for(let i=1;i<l.length;i++)k+=dist(l[i-1].lat,l[i-1]
 let SUG=[],SUG_MOSTRAR=8;
 function saidaAtual(){return SAIDA||{lat:st.lat,lon:st.lon,txt:`${st.lat},${st.lon}`,nome:`Centro de ${st.cidade}`}}
 function mostrarSugestoes(obras){SUG=agruparObras(obras);SUG_MOSTRAR=8;desenharSugestoes()}
-function desenharSugestoes(){const ini=saidaAtual(),el=$("#rotSug");el.hidden=false;
+function pertoDaSaida(g,ini){return Math.min(...g.obras.map(o=>dist(ini.lat,ini.lon,o.lat,o.lon)))}
+function desenharSugestoes(){const ini=saidaAtual(),el=$("#rotSug");el.hidden=false;SUG.sort((a,b)=>pertoDaSaida(a,ini)-pertoDaSaida(b,ini));
   const semLocal=ULTIMA.filter(o=>!LOCAL_OK(o)).length;
   if(!SUG.length){el.innerHTML=`<p class="dica">Nenhuma obra desta lista tem local no mapa. Mude os filtros ou a cidade.</p>`;return}
-  el.innerHTML=`<p class="dica">Roteiros com obras vizinhas, montados com a lista que está na tela (${ULTIMA.length} obras, filtros valem). Os primeiros têm mais obras de prioridade alta. Toque em “Usar” para trocar o roteiro atual.${semLocal?` ${semLocal} obra${semLocal===1?"":"s"} sem local certo ficaram de fora.`:""}</p>`+
+  el.innerHTML=`<p class="dica">Roteiros com obras vizinhas, montados com a lista que está na tela (${ULTIMA.length} obras, filtros valem). Do mais perto para o mais longe de ${esc(ini.nome.replace(/^Centro/,"centro"))}. Toque em “Usar” para trocar o roteiro atual.${semLocal?` ${semLocal} obra${semLocal===1?"":"s"} sem local certo ficaram de fora.`:""}</p>`+
    SUG.slice(0,SUG_MOSTRAR).map((g,i)=>{const ord=ordenarRoteiro(g.obras,ini);const longe=dist(ini.lat,ini.lon,ord[0].lat,ord[0].lon);
      return `<div class="grupo"><b>${esc(nomeGrupo(g.obras))}</b><small>${g.obras.length} obra${g.obras.length===1?"":"s"}${g.altas?` · ${g.altas} de prioridade alta`:""} · uns ${Math.max(1,Math.round(kmEntre(ord)*1.3))} km entre elas · começa a ${Math.round(longe)} km de ${esc(ini.nome.replace(/^Centro/,"centro"))}</small><small>${esc(ord.slice(0,4).map(o=>o.nome.replace(/ – .*$/,"").slice(0,40)).join(" · "))}${ord.length>4?" …":""}</small><button class="btn prim" data-usar="${i}">Usar este roteiro</button></div>`}).join("")+
    (SUG.length>SUG_MOSTRAR?`<button class="btn lin" data-mais-sug="1">Ver mais roteiros (${SUG.length-SUG_MOSTRAR})</button>`:"")}
@@ -480,21 +483,24 @@ function desenharRoteiro(){const obras=obrasRoteiro();
   let km=0,p=ini;ROT_ORDEM.forEach(o=>{if(o.lat!=null&&!semEndereco(o)){km+=dist(p.lat,p.lon,o.lat,o.lon);p=o}});
   if(!obras.length)mostrarSugestoes(ULTIMA);else if(!$("#rotSug").hidden&&!SUG.length)$("#rotSug").hidden=true;
   $("#rotTitulo").textContent=`Roteiro de ${obras.length} obra${obras.length===1?"":"s"}`;
-  $("#rotInfo").innerHTML=obras.length?`Saindo de: <b>${esc(ini.nome)}</b>. Uns ${Math.round(km*1.3)} km de estrada (estimativa). Ordem pensada para andar menos; o Google Maps calcula o caminho certo.`:"Nenhuma obra no roteiro ainda. Escolha um dos roteiros de obras vizinhas abaixo, ou toque em “＋ Roteiro” nas fichas.";
+  $("#rotInfo").innerHTML=obras.length?`Uns ${Math.round(km*1.3)} km de estrada (estimativa). Começa pela obra mais perto de ${esc(ini.nome.replace(/^Centro/,"centro"))} e termina na mais longe, pelo caminho mais curto entre elas. O Google Maps calcula as ruas.${SAIDA&&SAIDA.gps?"":" <b>Toque em 📍 Onde estou para partir de onde você está.</b>"}`:"Nenhuma obra no roteiro ainda. Escolha um dos roteiros de obras vizinhas abaixo, ou toque em “＋ Roteiro” nas fichas.";
   const nSem=ROT_ORDEM.filter(semEndereco).length,item=(o,n)=>`<li><span class="n">${n}</span><span><b>${esc(o.nome)}</b><small>${esc(textoEndereco(o))}</small>${semEndereco(o)?`<small>⚠️ Sem endereço: não entra no Google Maps (veja a Fonte da obra)</small>`:!LOCAL_OK(o)?`<small>⚠️ Local no mapa aproximado: a posição dela na ordem pode não ser a ideal (o GPS vai pelo endereço escrito)</small>`:""}</span><button class="x" data-tira="${esc(o.id)}" aria-label="Tirar do roteiro">✕</button></li>`;
   $("#rotLista").innerHTML=ROT_ORDEM.filter(o=>!semEndereco(o)).map((o,i)=>item(o,i+1)).join("")+(nSem?`<li class="sep">Sem endereço (${nSem}) – fora do mapa, confirme antes de ir:</li>`+ROT_ORDEM.filter(semEndereco).map(o=>item(o,"?")).join(""):"");
   $("#rotTrechos").innerHTML=ROT_TRECHOS.map((t,i)=>`<a class="btn prim" href="${t.url}" target="_blank" rel="noopener">🗺️ Abrir no Google Maps${ROT_TRECHOS.length>1?` – trecho ${i+1} (obras ${t.de} a ${t.ate})`:""}</a>`).join("");
   ["#rotWpp","#rotPdf","#rotLimpar","#rotMot"].forEach(s=>$(s).disabled=!obras.length)}
-function abrirRoteiro(){desenharRoteiro();$("#roteiro").hidden=false}
+function abrirRoteiro(){desenharRoteiro();$("#roteiro").hidden=false;if(!SAIDA&&!GPS_RECUSOU)pegarGps(null,true)}
 function fecharRoteiro(){$("#roteiro").hidden=true;render(true)}
 $("#rotBtn").onclick=abrirRoteiro;$("#rotFechar").onclick=fecharRoteiro;$("#roteiro").onclick=e=>{if(e.target.id==="roteiro")fecharRoteiro()};
 $("#rotLista").onclick=e=>{const id=e.target.dataset.tira;if(id){alternarRoteiro(id);desenharRoteiro()}};
 $("#roteiro").addEventListener("click",e=>{const s=e.target.dataset.saida;if(!s)return;
-  if(s==="regiao"){SAIDA=null;desenharRoteiro();if(!$("#rotSug").hidden)desenharSugestoes();return}
-  if(!navigator.geolocation){aviso("Este aparelho não informou a localização.");return}
-  e.target.textContent="Localizando…";navigator.geolocation.getCurrentPosition(p=>{e.target.textContent="📍 Onde estou";
+  if(s==="regiao"){SAIDA=null;GPS_RECUSOU=true;desenharRoteiro();if(!$("#rotSug").hidden)desenharSugestoes();return}
+  pegarGps(e.target)});
+let GPS_RECUSOU=false;
+function pegarGps(bt,quieto){bt=bt||$('[data-saida="gps"]');
+  if(!navigator.geolocation){if(!quieto)$("#rotInfo").textContent="Este aparelho não informou a localização.";return}
+  bt.textContent="Localizando…";navigator.geolocation.getCurrentPosition(p=>{bt.textContent="📍 Onde estou";
     SAIDA={lat:p.coords.latitude,lon:p.coords.longitude,txt:`${p.coords.latitude},${p.coords.longitude}`,nome:"onde você está agora",gps:true};desenharRoteiro();if(!$("#rotSug").hidden)desenharSugestoes()},
-   ()=>{e.target.textContent="📍 Onde estou";$("#rotInfo").textContent="Não consegui a sua localização. Libere a localização para o app ou use o centro da cidade."},{enableHighAccuracy:true,timeout:15000})});
+   ()=>{bt.textContent="📍 Onde estou";GPS_RECUSOU=true;if(!quieto)$("#rotInfo").textContent="Não consegui a sua localização. Libere a localização para o app ou use o centro da cidade."},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})}
 $("#rotLimpar").onclick=e=>{if(e.target.textContent!=="Confirmar"){e.target.textContent="Confirmar";return}e.target.textContent="Limpar";ROTEIRO=[];ls.set("roteiro",ROTEIRO);botaoRot();desenharRoteiro()};
 function textoRoteiro(){return [`🗺️ Roteiro de visitas – ${ROT_ORDEM.length} obras`,""].concat(ROT_ORDEM.map((o,i)=>[`${i+1}. ${o.nome}`,`📍 ${textoEndereco(o)}`,o.contato&&o.contato!=="—"?`📞 ${o.contato}`:""].filter(Boolean).join("\n")),"",
   ...ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: ${t.url}`)).join("\n")}
