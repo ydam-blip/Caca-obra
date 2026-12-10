@@ -129,6 +129,12 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
 #rotLista small{display:block;color:var(--muted)}
 #rotLista .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px}
 #rotTrechos{display:grid;gap:8px}
+#rotLista li.sep{display:block;border:0;padding:6px 2px 0;font-size:13px;font-weight:700;color:var(--muted)}
+#rotSug{display:grid;gap:8px}
+#rotSug .grupo{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px}
+#rotSug .grupo b{font-size:15px}
+#rotSug .grupo small{color:var(--muted);font-size:13px}
+#rotSug .dica{font-size:14px;color:var(--muted)}
 .rotSaida{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
 .rotSaida .mini.on{background:var(--fg);color:var(--bg)}
 #relInfo{font-size:14px;color:var(--muted)}
@@ -225,6 +231,7 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     <div id="rotaLocal" class="local"></div>
     <div id="miniMapa" hidden></div>
     <div class="acoes"><a class="btn prim" id="rotaWaze" target="_blank" rel="noopener">Abrir no Waze</a><a class="btn lin" id="rotaMaps" target="_blank" rel="noopener">Google Maps</a><button class="btn lin" id="rotaCopiar">Copiar endereço</button></div>
+    <button class="btn lin" id="rotaViz">🧭 Montar roteiro com as obras vizinhas desta</button>
     <button class="btn" id="rotaFechar">Fechar</button>
   </div>
 </div>
@@ -238,7 +245,7 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
       <button class="btn lin" id="relCsv">📊 Planilha (abre no Excel)</button>
       <button class="btn lin" id="relWpp">💬 Mandar lista no WhatsApp</button>
       <button class="btn lin" id="relArq" hidden>📤 Enviar planilha (WhatsApp, e-mail…)</button>
-      <button class="btn lin" id="relRot">🗺️ Montar roteiro de visitas com esta lista</button>
+      <button class="btn lin" id="relRot">🧭 Montar roteiros por proximidade com esta lista</button>
     </div>
     <button class="btn" id="relFechar">Fechar</button>
   </div>
@@ -248,6 +255,8 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     <h2 id="rotTitulo">Roteiro de visitas</h2>
     <div class="rotSaida">Saindo de: <button class="mini" data-saida="gps">📍 Onde estou</button><button class="mini" data-saida="regiao" id="rotRegiao"></button></div>
     <div id="rotInfo" style="font-size:14px;color:var(--muted)"></div>
+    <button class="btn lin" id="rotSugBtn">🧭 Sugerir roteiros com obras vizinhas</button>
+    <div id="rotSug" hidden></div>
     <ol id="rotLista"></ol>
     <div id="rotTrechos"></div>
     <button class="btn lin" id="rotMot">🚗 Mandar para o motorista (Waze, em blocos)</button>
@@ -341,11 +350,16 @@ function filtrar(){
    .filter(o=>!q||norm([o.nome,o.municipio,o.endereco,o.construtora,o.responsavel,o.dica].join(" ")).includes(q))
    .filter(o=>!st.ocultar||(marcas[o.id]||{}).s!=="Descartada");
 }
-function rotas(o){
-  const exato=["rua","via","bairro"].includes(o.precisao)&&o.lat!=null;
-  const txt=[o.endereco,o.municipio,o.uf].filter(Boolean).join(", ");
-  return{waze:exato?`https://waze.com/ul?ll=${o.lat},${o.lon}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(txt)}&navigate=yes`,
-    gmaps:exato?`https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lon}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(txt)}`}}
+// Para onde mandar o GPS: ponto exato (rua) > rua com número escrita (o Google/Waze acham o número melhor que o nosso ponto no meio da rua) > ponto aproximado (rua sem número/bairro) > só a cidade
+const LOCAL_OK=o=>o.lat!=null&&["rua","via","bairro"].includes(o.precisao);
+function ruaNum(o){const e=String(o.endereco||"").replace(/\(.*?\)/g,"").split(/ – /)[0].trim();if(!/[a-zà-ú]{3}/i.test(e)||/v[aá]rios|n[aã]o inform/i.test(e))return "";
+  const m=e.match(/^(.*?(?:,|\bn[º°o.]|\bkm)\s*\d+[a-z]?)(?![\d])/i);return m?m[1].replace(/,\s*,/g,",").trim():""}
+function destino(o){if(o.precisao==="rua"&&o.lat!=null)return{ll:`${o.lat},${o.lon}`};const e=ruaNum(o);
+  if(e)return{q:[e,norm(e).includes(norm(o.municipio))?"":o.municipio,o.uf].filter(Boolean).join(", ")};
+  if(LOCAL_OK(o))return{ll:`${o.lat},${o.lon}`};return{q:[o.endereco,o.municipio,o.uf].filter(Boolean).join(", "),fraco:true}}
+function rotas(o){const d=destino(o);
+  return{waze:d.ll?`https://waze.com/ul?ll=${d.ll}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(d.q)}&navigate=yes`,
+    gmaps:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.ll||d.q)}`}}
 let VISTA="lista",MAPA=null,GRUPO=null,ULTIMA=[],MOSTRAR=30;const PASSO=30;
 const NO_CLAUDE=/claude/.test(location.hostname);
 function carregar(src,css){return new Promise((ok,erro)=>{const e=document.createElement(css?"link":"script");if(css){e.rel="stylesheet";e.href=src}else{e.src=src}e.onload=ok;e.onerror=erro;document.head.appendChild(e)})}
@@ -379,7 +393,13 @@ function textoEndereco(o){return [o.endereco,o.bairro&&!norm(o.endereco).include
 function textoCompartilhar(o){const r=rotas(o);return [`🏗️ ${o.nome}`,`📍 ${textoEndereco(o)}`,o.referencia?`(${o.referencia})`:"",`Fase: ${(FASES.find(f=>f[0]===o.fase)||[,""])[1]}${o.fase_texto?" – "+o.fase_texto:""}`,
   o.construtora&&!/definir|não informada/i.test(o.construtora)?`Construtora: ${o.construtora}`:"",o.contato&&o.contato!=="—"?`Contato: ${o.contato}`:"",`Rota: ${r.gmaps}`,o.fonte&&/^https?:/.test(o.fonte)?`Fonte: ${o.fonte}`:""].filter(Boolean).join("\n")}
 let MINI=null,MINI_PIN=null;
-async function abrirRota(o){
+let ROTA_O=null;
+$("#rotaViz").onclick=()=>{const o=ROTA_O;if(!o)return;
+  if(!LOCAL_OK(o)){$("#rotaViz").textContent="Esta obra não tem local certo no mapa: não dá para achar as vizinhas";return}
+  const base=ULTIMA.some(x=>x.id===o.id)?ULTIMA:[o,...ULTIMA];const g=agruparObras(base,o)[0];
+  ROTEIRO=g.obras.map(x=>x.id);ls.set("roteiro",ROTEIRO);botaoRot();fecharRota();abrirRoteiro();
+  if(g.obras.length===1)$("#rotInfo").insertAdjacentHTML("afterbegin","<b>Não achei outras obras da lista a até 3 km desta. Aumente o raio ou limpe os filtros.</b><br>")};
+async function abrirRota(o){ROTA_O=o;$("#rotaViz").textContent="🧭 Montar roteiro com as obras vizinhas desta";
   const prec=o.precisao||(o.endereco?"":"cidade");const r=rotas(o);
   $("#rotaTitulo").textContent=o.nome;
   $("#rotaLocal").innerHTML=`<span class="prec ${prec}">${esc(PREC_TXT[prec]||"")}</span><span>${esc(textoEndereco(o))}</span>${o.local_orgao?`<span class="ref">Órgão: ${esc(o.local_orgao)}</span>`:""}${o.referencia?`<span class="ref">Referência: ${esc(o.referencia)}</span>`:""}${["cidade","orgao"].includes(prec)&&o.fonte?`<span class="ref">Dica: o endereço da obra costuma estar no edital (botão Fonte).</span>`:""}`;
@@ -401,28 +421,68 @@ let ROTEIRO=ls.get("roteiro",[]),SAIDA=null;const MAX_ROT=30,POR_TRECHO=9;
 function obrasRoteiro(){const t=todas();return ROTEIRO.map(id=>t.find(o=>o.id===id)).filter(Boolean)}
 function botaoRot(){const n=ROTEIRO.length;$("#rotBtn").hidden=!n;$("#rotBtn").textContent=`🗺️ Roteiro (${n})`}
 function alternarRoteiro(id){if(ROTEIRO.includes(id))ROTEIRO=ROTEIRO.filter(x=>x!==id);else if(ROTEIRO.length>=MAX_ROT){aviso(`O roteiro já tem ${MAX_ROT} obras, que é o máximo. Tire alguma antes.`);return}else ROTEIRO.push(id);ls.set("roteiro",ROTEIRO);botaoRot()}
-function ordenarRoteiro(obras,ini){const pts=obras.filter(o=>o.lat!=null),sem=obras.filter(o=>o.lat==null);
-  const rota=[];let atual=ini,rest=pts.slice();
-  while(rest.length){let bi=0,bd=1e9;rest.forEach((o,i)=>{const d=dist(atual.lat,atual.lon,o.lat,o.lon);if(d<bd){bd=d;bi=i}});atual=rest[bi];rota.push(atual);rest.splice(bi,1)}
-  const P=[ini,...rota],D=(a,b)=>dist(P[a].lat,P[a].lon,P[b].lat,P[b].lon);let melhorou=true,voltas=0;
-  while(melhorou&&voltas++<50){melhorou=false;for(let i=1;i<P.length-2;i++)for(let k=i+1;k<P.length-1;k++){
-    if(D(i-1,k)+D(i,k+1)<D(i-1,i)+D(k,k+1)-0.01){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());melhorou=true}}}
+function ordenarRoteiro(obras,ini){const pts=obras.filter(o=>o.lat!=null),sem=obras.filter(o=>o.lat==null);if(!pts.length)return sem;
+  const D=(a,b)=>dist(a.lat,a.lon,b.lat,b.lon);const rota=[];let atual=ini,rest=pts.slice();
+  while(rest.length){let bi=0,bd=1e9;rest.forEach((o,i)=>{const d=D(atual,o);if(d<bd){bd=d;bi=i}});atual=rest[bi];rota.push(atual);rest.splice(bi,1)}
+  // ajustes: desfaz cruzamentos (2-opt, a última parada também pode mudar) e muda de lugar grupinhos de 1 a 3 paradas fora de ordem (or-opt)
+  let P=[ini,...rota];const n=P.length;let melhorou=true,voltas=0;
+  while(melhorou&&voltas++<60){melhorou=false;
+    for(let i=1;i<n-1;i++)for(let k=i+1;k<n;k++){const fim=k+1<n;
+      if(D(P[i-1],P[k])+(fim?D(P[i],P[k+1]):0)<D(P[i-1],P[i])+(fim?D(P[k],P[k+1]):0)-0.01){P.splice(i,k-i+1,...P.slice(i,k+1).reverse());melhorou=true}}
+    for(let L=1;L<=3;L++)for(let i=1;i+L<=n;i++){const seg=P.slice(i,i+L),depois=P[i+L];
+      const ganhoTirar=D(P[i-1],seg[0])+(depois?D(seg[L-1],depois)-D(P[i-1],depois):0);
+      const R=P.slice(0,i).concat(P.slice(i+L));let melhor=null,bg=0.01;
+      for(let j=0;j<R.length;j++){if(j===i-1)continue;const a=R[j],b=R[j+1];
+        for(const sg of [seg,seg.slice().reverse()]){const g=ganhoTirar-(D(a,sg[0])+(b?D(sg[L-1],b)-D(a,b):0));if(g>bg){bg=g;melhor=[j,sg]}}}
+      if(melhor){R.splice(melhor[0]+1,0,...melhor[1]);P=R;melhorou=true}}}
   return [...P.slice(1),...sem]}
-function parada(o){if(["rua","via","bairro"].includes(o.precisao)&&o.lat!=null)return `${o.lat},${o.lon}`;
-  const e=String(o.endereco||"").replace(/\(.*?\)/g,"").split(/ – /)[0].trim();return [/\d/.test(e)&&!/v[aá]rios|n[aã]o inform/i.test(e)?e:"",o.municipio,o.uf].filter(Boolean).join(", ")}
-function semEndereco(o){return parada(o)===[o.municipio,o.uf].filter(Boolean).join(", ")}
+function parada(o){const d=destino(o);return d.ll||d.q}
+function semEndereco(o){const d=destino(o);return !!d.fraco&&!LOCAL_OK(o)&&!ruaNum(o)}
+// Roteiros por proximidade: junta obras vizinhas (cada uma a até 3 km de outra do grupo, todas a até 8 km da primeira), até 12 por roteiro (um dia de visitas)
+const GRUPO_MAX=12,LIGA_KM=3,RAIO_GRUPO_KM=8,PESO={alta:3,media:2,baixa:1};
+function agruparObras(obras,semente){const pts=obras.filter(LOCAL_OK).filter((o,i,l)=>l.findIndex(x=>x.id===o.id)===i);
+  const dens=pts.map(a=>pts.filter(b=>dist(a.lat,a.lon,b.lat,b.lon)<=LIGA_KM).length);const peso=o=>PESO[o.prioridade]||1;
+  const livre=new Set(pts.map((_,i)=>i));let ordem=pts.map((_,i)=>i).sort((a,b)=>(peso(pts[b])-peso(pts[a]))||(dens[b]-dens[a]));
+  if(semente){const i=pts.findIndex(o=>o.id===semente.id);ordem=[i]}
+  const grupos=[];
+  for(const s of ordem){if(!livre.has(s))continue;livre.delete(s);const c=pts[s],g=[c];
+    while(g.length<GRUPO_MAX){let bi=-1,bd=1e9;
+      for(const i of livre){const o=pts[i];if(dist(c.lat,c.lon,o.lat,o.lon)>RAIO_GRUPO_KM)continue;let d=1e9;for(const x of g)d=Math.min(d,dist(x.lat,x.lon,o.lat,o.lon));if(d<bd){bd=d;bi=i}}
+      if(bi<0||bd>LIGA_KM)break;livre.delete(bi);g.push(pts[bi])}
+    grupos.push({obras:g,pontos:g.reduce((t,o)=>t+peso(o),0),altas:g.filter(o=>o.prioridade==="alta").length})}
+  return grupos.sort((a,b)=>(b.pontos-a.pontos)||(b.obras.length-a.obras.length))}
+function nomeGrupo(g){const cont=k=>{const m={};g.forEach(o=>{const v=k(o);if(v)m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+  const cid=cont(o=>String(o.municipio||"").split(" / ")[0]),bai=cont(o=>o.bairro&&norm(o.bairro)!==norm(o.municipio)?o.bairro:"");
+  if(cid.length>2)return cid.slice(0,3).join(" + ");
+  return (bai.length?bai.slice(0,2).join(" e ")+(bai.length>2?" e arredores":"")+" – ":"")+cid.join(" + ")}
+function kmEntre(l){let k=0;for(let i=1;i<l.length;i++)k+=dist(l[i-1].lat,l[i-1].lon,l[i].lat,l[i].lon);return k}
+let SUG=[],SUG_MOSTRAR=8;
+function saidaAtual(){return SAIDA||{lat:st.lat,lon:st.lon,txt:`${st.lat},${st.lon}`,nome:`Centro de ${st.cidade}`}}
+function mostrarSugestoes(obras){SUG=agruparObras(obras);SUG_MOSTRAR=8;desenharSugestoes()}
+function desenharSugestoes(){const ini=saidaAtual(),el=$("#rotSug");el.hidden=false;
+  const semLocal=ULTIMA.filter(o=>!LOCAL_OK(o)).length;
+  if(!SUG.length){el.innerHTML=`<p class="dica">Nenhuma obra desta lista tem local no mapa. Mude os filtros ou a cidade.</p>`;return}
+  el.innerHTML=`<p class="dica">Roteiros com obras vizinhas, montados com a lista que está na tela (${ULTIMA.length} obras, filtros valem). Os primeiros têm mais obras de prioridade alta. Toque em “Usar” para trocar o roteiro atual.${semLocal?` ${semLocal} obra${semLocal===1?"":"s"} sem local certo ficaram de fora.`:""}</p>`+
+   SUG.slice(0,SUG_MOSTRAR).map((g,i)=>{const ord=ordenarRoteiro(g.obras,ini);const longe=dist(ini.lat,ini.lon,ord[0].lat,ord[0].lon);
+     return `<div class="grupo"><b>${esc(nomeGrupo(g.obras))}</b><small>${g.obras.length} obra${g.obras.length===1?"":"s"}${g.altas?` · ${g.altas} de prioridade alta`:""} · uns ${Math.max(1,Math.round(kmEntre(ord)*1.3))} km entre elas · começa a ${Math.round(longe)} km de ${esc(ini.nome.replace(/^Centro/,"centro"))}</small><small>${esc(ord.slice(0,4).map(o=>o.nome.replace(/ – .*$/,"").slice(0,40)).join(" · "))}${ord.length>4?" …":""}</small><button class="btn prim" data-usar="${i}">Usar este roteiro</button></div>`}).join("")+
+   (SUG.length>SUG_MOSTRAR?`<button class="btn lin" data-mais-sug="1">Ver mais roteiros (${SUG.length-SUG_MOSTRAR})</button>`:"")}
+$("#rotSug").onclick=e=>{const u=e.target.dataset.usar;if(u!=null){ROTEIRO=SUG[+u].obras.map(o=>o.id);ls.set("roteiro",ROTEIRO);botaoRot();$("#rotSug").hidden=true;desenharRoteiro();$("#roteiro .caixa").scrollTop=0;return}
+  if(e.target.dataset.maisSug){SUG_MOSTRAR+=8;desenharSugestoes()}};
+$("#rotSugBtn").onclick=()=>{if(!$("#rotSug").hidden){$("#rotSug").hidden=true;return}mostrarSugestoes(ULTIMA)};
 function trechos(ordem,ini){const out=[];let de=ini.txt;ordem=ordem.filter(o=>!semEndereco(o));for(let i=0;i<ordem.length;i+=POR_TRECHO){const pedaco=ordem.slice(i,i+POR_TRECHO);
   out.push({de:i+1,ate:i+pedaco.length,url:"https://www.google.com/maps/dir/"+[de,...pedaco.map(parada)].map(encodeURIComponent).join("/")+"/"});de=parada(pedaco[pedaco.length-1])}return out}
 let ROT_ORDEM=[],ROT_TRECHOS=[];
 function desenharRoteiro(){const obras=obrasRoteiro();
-  const ini=SAIDA||{lat:st.lat,lon:st.lon,txt:`${st.lat},${st.lon}`,nome:`Centro de ${st.cidade}`};
+  const ini=saidaAtual();
   $("#rotRegiao").textContent=`🏙️ Centro de ${st.cidade}`;
   document.querySelectorAll("[data-saida]").forEach(b=>b.classList.toggle("on",(b.dataset.saida==="gps")===!!(SAIDA&&SAIDA.gps)));
   ROT_ORDEM=ordenarRoteiro(obras.filter(o=>!semEndereco(o)),ini).concat(obras.filter(semEndereco));ROT_TRECHOS=trechos(ROT_ORDEM,ini);
   let km=0,p=ini;ROT_ORDEM.forEach(o=>{if(o.lat!=null&&!semEndereco(o)){km+=dist(p.lat,p.lon,o.lat,o.lon);p=o}});
+  if(!obras.length)mostrarSugestoes(ULTIMA);else if(!$("#rotSug").hidden&&!SUG.length)$("#rotSug").hidden=true;
   $("#rotTitulo").textContent=`Roteiro de ${obras.length} obra${obras.length===1?"":"s"}`;
-  $("#rotInfo").innerHTML=obras.length?`Saindo de: <b>${esc(ini.nome)}</b>. Uns ${Math.round(km*1.3)} km de estrada (estimativa). Ordem pensada para andar menos; o Google Maps calcula o caminho certo.`:"Nenhuma obra no roteiro ainda. Toque em “＋ Roteiro” nas fichas, ou em Relatório › Montar roteiro.";
-  $("#rotLista").innerHTML=ROT_ORDEM.map((o,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(o.nome)}</b><small>${esc(textoEndereco(o))}</small>${semEndereco(o)?`<small>⚠️ Sem endereço: não entra no Google Maps (veja a Fonte da obra)</small>`:!["rua","via","bairro"].includes(o.precisao)?`<small>⚠️ ${esc(PREC_TXT[o.precisao||"cidade"])}</small>`:""}</span><button class="x" data-tira="${esc(o.id)}" aria-label="Tirar do roteiro">✕</button></li>`).join("");
+  $("#rotInfo").innerHTML=obras.length?`Saindo de: <b>${esc(ini.nome)}</b>. Uns ${Math.round(km*1.3)} km de estrada (estimativa). Ordem pensada para andar menos; o Google Maps calcula o caminho certo.`:"Nenhuma obra no roteiro ainda. Escolha um dos roteiros de obras vizinhas abaixo, ou toque em “＋ Roteiro” nas fichas.";
+  const nSem=ROT_ORDEM.filter(semEndereco).length,item=(o,n)=>`<li><span class="n">${n}</span><span><b>${esc(o.nome)}</b><small>${esc(textoEndereco(o))}</small>${semEndereco(o)?`<small>⚠️ Sem endereço: não entra no Google Maps (veja a Fonte da obra)</small>`:!LOCAL_OK(o)?`<small>⚠️ Local no mapa aproximado: a posição dela na ordem pode não ser a ideal (o GPS vai pelo endereço escrito)</small>`:""}</span><button class="x" data-tira="${esc(o.id)}" aria-label="Tirar do roteiro">✕</button></li>`;
+  $("#rotLista").innerHTML=ROT_ORDEM.filter(o=>!semEndereco(o)).map((o,i)=>item(o,i+1)).join("")+(nSem?`<li class="sep">Sem endereço (${nSem}) – fora do mapa, confirme antes de ir:</li>`+ROT_ORDEM.filter(semEndereco).map(o=>item(o,"?")).join(""):"");
   $("#rotTrechos").innerHTML=ROT_TRECHOS.map((t,i)=>`<a class="btn prim" href="${t.url}" target="_blank" rel="noopener">🗺️ Abrir no Google Maps${ROT_TRECHOS.length>1?` – trecho ${i+1} (obras ${t.de} a ${t.ate})`:""}</a>`).join("");
   ["#rotWpp","#rotPdf","#rotLimpar","#rotMot"].forEach(s=>$(s).disabled=!obras.length)}
 function abrirRoteiro(){desenharRoteiro();$("#roteiro").hidden=false}
@@ -430,16 +490,16 @@ function fecharRoteiro(){$("#roteiro").hidden=true;render(true)}
 $("#rotBtn").onclick=abrirRoteiro;$("#rotFechar").onclick=fecharRoteiro;$("#roteiro").onclick=e=>{if(e.target.id==="roteiro")fecharRoteiro()};
 $("#rotLista").onclick=e=>{const id=e.target.dataset.tira;if(id){alternarRoteiro(id);desenharRoteiro()}};
 $("#roteiro").addEventListener("click",e=>{const s=e.target.dataset.saida;if(!s)return;
-  if(s==="regiao"){SAIDA=null;desenharRoteiro();return}
+  if(s==="regiao"){SAIDA=null;desenharRoteiro();if(!$("#rotSug").hidden)desenharSugestoes();return}
   if(!navigator.geolocation){aviso("Este aparelho não informou a localização.");return}
   e.target.textContent="Localizando…";navigator.geolocation.getCurrentPosition(p=>{e.target.textContent="📍 Onde estou";
-    SAIDA={lat:p.coords.latitude,lon:p.coords.longitude,txt:`${p.coords.latitude},${p.coords.longitude}`,nome:"onde você está agora",gps:true};desenharRoteiro()},
+    SAIDA={lat:p.coords.latitude,lon:p.coords.longitude,txt:`${p.coords.latitude},${p.coords.longitude}`,nome:"onde você está agora",gps:true};desenharRoteiro();if(!$("#rotSug").hidden)desenharSugestoes()},
    ()=>{e.target.textContent="📍 Onde estou";$("#rotInfo").textContent="Não consegui a sua localização. Libere a localização para o app ou use o centro da cidade."},{enableHighAccuracy:true,timeout:15000})});
 $("#rotLimpar").onclick=e=>{if(e.target.textContent!=="Confirmar"){e.target.textContent="Confirmar";return}e.target.textContent="Limpar";ROTEIRO=[];ls.set("roteiro",ROTEIRO);botaoRot();desenharRoteiro()};
 function textoRoteiro(){return [`🗺️ Roteiro de visitas – ${ROT_ORDEM.length} obras`,""].concat(ROT_ORDEM.map((o,i)=>[`${i+1}. ${o.nome}`,`📍 ${textoEndereco(o)}`,o.contato&&o.contato!=="—"?`📞 ${o.contato}`:""].filter(Boolean).join("\n")),"",
   ...ROT_TRECHOS.map((t,i)=>`Mapa${ROT_TRECHOS.length>1?` trecho ${i+1} (obras ${t.de}–${t.ate})`:""}: ${t.url}`)).join("\n")}
 // Versão para o motorista: paradas agrupadas em blocos de vizinhas, um link do Waze por parada, obras no mesmo endereço viram uma parada
-function wazeDe(o){return ["rua","via","bairro"].includes(o.precisao)&&o.lat!=null?`https://waze.com/ul?ll=${o.lat},${o.lon}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(parada(o))}&navigate=yes`}
+function wazeDe(o){return rotas(o).waze}
 function tamanho(o){const a=+o.area_m2||0;return a?{m2:a,txt:a.toLocaleString("pt-BR",{maximumFractionDigits:0})+" m²"}:{m2:0,txt:String(o.valor||"").slice(0,40)}}
 function blocosMotorista(){const paradas=[];
   ROT_ORDEM.filter(o=>!semEndereco(o)).forEach(o=>{const k=norm(parada(o));const p=paradas.find(x=>x.k===k);if(p)p.obras.push(o);else paradas.push({k,obras:[o]})});
@@ -496,9 +556,7 @@ function abrirRel(){const n=ULTIMA.length;
   $("#rel").hidden=false}
 function fecharRel(){$("#rel").hidden=true}
 $("#relBtn").onclick=abrirRel;
-$("#relRot").onclick=()=>{const novos=ULTIMA.map(o=>o.id).filter(id=>!ROTEIRO.includes(id));const cabe=Math.max(0,MAX_ROT-ROTEIRO.length);
-  ROTEIRO=ROTEIRO.concat(novos.slice(0,cabe));ls.set("roteiro",ROTEIRO);botaoRot();fecharRel();abrirRoteiro();
-  if(novos.length>cabe)$("#rotInfo").insertAdjacentHTML("afterbegin",`<b>Entraram só ${cabe} das ${novos.length} obras (máximo de ${MAX_ROT} por roteiro). Filtre mais para escolher melhor.</b><br>`)};$("#relFechar").onclick=fecharRel;$("#rel").onclick=e=>{if(e.target.id==="rel")fecharRel()};
+$("#relRot").onclick=()=>{fecharRel();abrirRoteiro();mostrarSugestoes(ULTIMA);$("#rotSug").scrollIntoView({block:"start"})};$("#relFechar").onclick=fecharRel;$("#rel").onclick=e=>{if(e.target.id==="rel")fecharRel()};
 $("#relPdf").onclick=()=>{imprimir(linhasRel(),`Caça Obra – ${ULTIMA.length} obra${ULTIMA.length===1?"":"s"}`,descFiltros());fecharRel()};
 function imprimir(L,titulo,sub,extra){
   $("#impressao").innerHTML=`<h1>${esc(titulo)}</h1><p class="sub">${esc(sub)} · gerado em ${dataHoje()}</p>${extra||""}

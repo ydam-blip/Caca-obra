@@ -1,7 +1,7 @@
 // Caça Obra: guarda o app no celular para abrir rápido e funcionar com sinal fraco.
 // - Telas e lista de obras: tenta a internet primeiro (dados novos); sem sinal, usa a cópia guardada.
 // - Bibliotecas do mapa (cdnjs): usa a cópia guardada; só baixa na primeira vez.
-const C = "cacaobra-v7";
+const C = "cacaobra-v8";
 const BASICOS = ["./", "index.html", "manifest.webmanifest", "icone.svg", "icone-192.png"];
 
 self.addEventListener("install", e => e.waitUntil(
